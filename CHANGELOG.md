@@ -5,6 +5,7 @@
 ### New features
 
 * Add parameter to the indent filter to allow the indentation of blank lines, inline with the [jinja version](https://jinja.palletsprojects.com/en/stable/templates/#jinja-filters.indent). [#53](https://github.com/gunjam/govjucks/pull/53) @gunjam
+* Add reverse parameter and keyword arg support to the dictsort filter to match the [jinja dictsort filter](https://jinja.palletsprojects.com/en/stable/templates/#jinja-filters.dictsort) [#49](https://github.com/gunjam/govjucks/pull/49) @gunjam
 
 ## v0.4.0
 
