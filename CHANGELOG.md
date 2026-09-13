@@ -11,6 +11,7 @@
 ### Fixes
 
 * If using the replace filter to replace into a safe string, ensure the replacement string is escaped unless it is also marked safe. [#55](https://github.com/gunjam/govjucks/pull/55) @gunjam
+* striptags filter now correctly handles `>` in tag attributes and other edge cases. [#50](https://github.com/gunjam/govjucks/pull/50) @gunjam
 
 ## v0.4.0
 
