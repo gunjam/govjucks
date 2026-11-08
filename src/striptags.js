@@ -31,15 +31,16 @@ const WHITE_SPACE = [
  */
 module.exports = function striptags (html, preserveLinebreaks) {
   let length = html.length;
+  let output = '';
 
   if (length === 0) {
-    return '';
+    return output;
   }
 
+  let state = STATE_PLAINTEXT;
   let spaceCount = 0;
   let inSpaceChar = SPACE_FLAG;
   let inQuoteChar = 0;
-  let output = '';
   let newLineChar = SPACE_FLAG;
   let newLineLimit = 1;
   let code = 0;
@@ -59,13 +60,6 @@ module.exports = function striptags (html, preserveLinebreaks) {
     idx++;
   }
 
-  let textStart = idx;
-  let state = STATE_PLAINTEXT;
-  if (code === LEFT_CHEVRON) {
-    state = STATE_HTML;
-    idx++;
-  }
-
   // Trim trailing whitespace
   while (idx !== length) {
     code = html.charCodeAt(length - 1);
@@ -75,6 +69,12 @@ module.exports = function striptags (html, preserveLinebreaks) {
     length--;
   }
 
+  // String was just space
+  if (idx === length) {
+    return output;
+  }
+
+  let textStart = idx;
   while (idx !== length) {
     if (state === STATE_PLAINTEXT) {
       // Scan plaintext until a tag or whitespace char is found. Normal text
@@ -196,7 +196,7 @@ module.exports = function striptags (html, preserveLinebreaks) {
     }
   }
 
-  if (textStart !== length - 1) {
+  if (textStart !== length - 1 || output.length === 0) {
     output += html.slice(textStart, length);
   }
 

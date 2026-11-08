@@ -1287,6 +1287,11 @@ describe('filter', () => {
       html: 'example text < p> < div>'
     }, 'example text &lt; p&gt; &lt; div&gt;');
 
+    // Single chevron
+    equal('{{ html | striptags }}', {
+      html: ' < '
+    }, '&lt;');
+
     // Still collapse spaces
     equal('{{ html | striptags }}', {
       html: 'example text <  p> <  div>'
