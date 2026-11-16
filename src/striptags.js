@@ -1,20 +1,25 @@
 'use strict';
 
+// Scanner states.
 const STATE_PLAINTEXT = 1;
 const STATE_WHITESPACE = 2;
 const STATE_HTML = 3;
-const LEFT_CHEVRON = 0x3C;  // '<'
-const RIGHT_CHEVRON = 0x3E; // '>'
-const DASH = 0x2D;          // '-'
-const DOUBLE_QUOTE = 0x22;  // '"'
-const SINGLE_QUOTE = 0x27;  // "'"
-const EXCLAMATION = 0x21;   // '!'
-const SPACE = 0x20;         // ' '
-const TAB = 0x09;           // '\t'
-const NEW_LINE = 0x0A;      // '\n'
-const RETURN = 0x0D;        // '\r'
+
+// Character codes we need to recognise while scanning.
+const LEFT_CHEVRON = 0x3C;
+const RIGHT_CHEVRON = 0x3E;
+const DASH = 0x2D;
+const DOUBLE_QUOTE = 0x22;
+const SINGLE_QUOTE = 0x27;
+const EXCLAMATION = 0x21;
+const SPACE = 0x20;
+const TAB = 0x09;
+const NEW_LINE = 0x0A;
+const RETURN = 0x0D;
 const SPACE_FLAG = 1;
 const NEW_LINE_FLAG = 2;
+
+// Whitespace to write, space count + space type returns collapsed whitepace.
 const WHITE_SPACE = [
   '',
   '',
@@ -22,6 +27,15 @@ const WHITE_SPACE = [
   '\n',
   '\n\n',
 ];
+
+/**
+ * True if the character code is a whitespace character (space, tab, LF or CR).
+ * @param {number} code
+ * @returns {boolean}
+ */
+function isWhitespace (code) {
+  return code === SPACE || code === TAB || code === NEW_LINE || code === RETURN;
+}
 
 /**
  * Strip tags from a string of HTML.
@@ -46,30 +60,24 @@ module.exports = function striptags (html, preserveLinebreaks) {
   let code = 0;
   let idx = 0;
 
+  // When preserving line breaks, a run of whitespace may collapse to one or
+  // two line breaks rather than a single space.
   if (preserveLinebreaks) {
     newLineChar = NEW_LINE_FLAG;
     newLineLimit = 2;
   }
 
-  // Skip leading whitespace
-  while (idx !== length) {
-    code = html.charCodeAt(idx);
-    if (code !== SPACE && code !== NEW_LINE && code !== RETURN && code !== TAB) {
-      break;
-    }
+  // Trim leading whitespace.
+  while (idx !== length && isWhitespace(html.charCodeAt(idx))) {
     idx++;
   }
 
-  // Trim trailing whitespace
-  while (idx !== length) {
-    code = html.charCodeAt(length - 1);
-    if (code !== SPACE && code !== NEW_LINE && code !== RETURN && code !== TAB) {
-      break;
-    }
+  // Trim trailing whitespace.
+  while (idx !== length && isWhitespace(html.charCodeAt(length - 1))) {
     length--;
   }
 
-  // String was just space
+  // The string was entirely whitespace.
   if (idx === length) {
     return output;
   }
@@ -82,9 +90,6 @@ module.exports = function striptags (html, preserveLinebreaks) {
       // path them with a single comparison before handling the rest.
       while (idx !== length) {
         code = html.charCodeAt(idx);
-        // Fast path: most characters are normal text, handle them with a
-        // single comparison. Only space, tab, LF, CR and '<' need special
-        // handling, all of which have codes <= SPACE except '<' (0x3C).
         if (code > SPACE && code !== LEFT_CHEVRON) {
           idx++;
           continue;
@@ -130,6 +135,8 @@ module.exports = function striptags (html, preserveLinebreaks) {
           idx++;
           break;
         } else {
+          // End of the whitespace run: emit the collapsed whitespace (unless
+          // it is leading whitespace) and switch back to plaintext.
           if (spaceCount !== 0 && output.length !== 0) {
             output += WHITE_SPACE[inSpaceChar + spaceCount];
             inSpaceChar = SPACE_FLAG;
@@ -143,10 +150,10 @@ module.exports = function striptags (html, preserveLinebreaks) {
         idx++;
       }
     } else {
-      // STATE_HTML
+      // STATE_HTML: scan over (and discard) a tag or comment.
       code = html.charCodeAt(idx);
 
-      // Are we in a comment?
+      // An HTML comment: skip to the closing '-->'.
       if (code === EXCLAMATION &&
         html.charCodeAt(idx + 1) === DASH &&
         html.charCodeAt(idx + 2) === DASH) {
@@ -164,8 +171,9 @@ module.exports = function striptags (html, preserveLinebreaks) {
         continue;
       }
 
-      // First char in tag is a space so not a valid tag, treat as plaintext
-      if (code === SPACE || code === NEW_LINE || code === RETURN || code === TAB) {
+      // A whitespace char immediately after '<' means it is not a valid tag,
+      // so treat the '<' as literal plaintext.
+      if (isWhitespace(code)) {
         if (spaceCount !== 0) output += WHITE_SPACE[inSpaceChar + spaceCount];
         state = STATE_WHITESPACE;
         output += '<';
@@ -196,6 +204,7 @@ module.exports = function striptags (html, preserveLinebreaks) {
     }
   }
 
+  // Emit any trailing plaintext that followed the last tag.
   if (textStart !== length - 1 || output.length === 0) {
     output += html.slice(textStart, length);
   }

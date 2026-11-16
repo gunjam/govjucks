@@ -232,6 +232,10 @@ SafeString.prototype.toString = function toString () {
   return this.val;
 };
 
+// Get SafeString in fast past for calling String methods. This fixes benchmarks
+// in node 26
+String.prototype.charCodeAt.call(new SafeString('a'), 0);
+
 /**
  * Return true if input value is a SafeString.
  * @param {any} val
