@@ -1093,6 +1093,35 @@ describe('filter', () => {
     equal('{{ str | replace("a", "x") }}', {
       str: r.markSafe('aaabbbccc')
     }, 'xxxbbbccc');
+
+    // Copy safeness
+    equal('{{ str | replace("p", "span") }}', {
+      str: r.markSafe('<p>Hi</p>')
+    }, '<span>Hi</span>');
+    equal('{{ str | replace(r/p/g, "span") }}', {
+      str: r.markSafe('<p>Hi</p>')
+    }, '<span>Hi</span>');
+
+    // Replacement string should be escaped if input string is safe.
+    equal('{{ str | replace("$name", user) }}', {
+      str: r.markSafe('<p>Hello, $name!</p>'),
+      user: '<script>alert(1)</script>'
+    }, '<p>Hello, &lt;script&gt;alert(1)&lt;/script&gt;!</p>');
+    equal('{{ str | replace(r/[$]name/, user) }}', {
+      str: r.markSafe('<p>Hello, $name!</p>'),
+      user: '<script>alert(1)</script>'
+    }, '<p>Hello, &lt;script&gt;alert(1)&lt;/script&gt;!</p>');
+
+    // If both input and replacement are safe, we shouldn't escape anything.
+    equal('{{ str | replace("$name", user) }}', {
+      str: r.markSafe('<p>Hello, $name!</p>'),
+      user: r.markSafe('<span>Hammond Eggs</span>')
+    }, '<p>Hello, <span>Hammond Eggs</span>!</p>');
+    equal('{{ str | replace(r/[$]name/, user) }}', {
+      str: r.markSafe('<p>Hello, $name!</p>'),
+      user: r.markSafe('<span>Hammond Eggs</span>')
+    }, '<p>Hello, <span>Hammond Eggs</span>!</p>');
+
     finish(done);
   });
 

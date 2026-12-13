@@ -8,6 +8,10 @@
 * Add reverse parameter and keyword arg support to the dictsort filter to match the [jinja dictsort filter](https://jinja.palletsprojects.com/en/stable/templates/#jinja-filters.dictsort) [#49](https://github.com/gunjam/govjucks/pull/49) @gunjam
 * Add parameter to the trim filter to trim characters other than whitespace, matching the [jinja trim filter](https://jinja.palletsprojects.com/en/stable/templates/#jinja-filters.trim). [#54](https://github.com/gunjam/govjucks/pull/54) @gunjam
 
+### Fixes
+
+* If using the replace filter to replace into a safe string, ensure the replacement string is escaped unless it is also marked safe. [#55](https://github.com/gunjam/govjucks/pull/55) @gunjam
+
 ## v0.4.0
 
 This release includes bug fixes and refactors, notably the removal of Chokidar
