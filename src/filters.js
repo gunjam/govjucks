@@ -512,7 +512,13 @@ module.exports.selectattr = function selectattr (arr, attr, testName, secondArg)
  */
 function replace (str, old, new_, maxCount) {
   if (old instanceof RegExp) {
-    return str.replace(old, new_);
+    if (r.SafeString.isSafeString(str) &&
+      typeof new_ === 'string' &&
+      !r.SafeString.isSafeString(new_)) {
+      new_ = lib.escape(new_);
+    }
+
+    return r.copySafeness(str, str.replace(old, new_));
   }
 
   const originalStr = str;
@@ -535,6 +541,12 @@ function replace (str, old, new_, maxCount) {
   // If by now, we don't have a string, throw it back
   if (typeof str !== 'string' && r.SafeString.isSafeString(str) === false) {
     return str;
+  }
+
+  // If the input string is marked as safe make sure to escape the replacement
+  // to avoid injected unsafe HTML.
+  if (r.SafeString.isSafeString(originalStr) && !r.SafeString.isSafeString(new_)) {
+    new_ = lib.escape('' + new_);
   }
 
   // ShortCircuits
