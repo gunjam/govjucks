@@ -186,3 +186,9 @@ module.exports.LOREM_IPSUM_WORDS = /** @type {const} */ ([
   'volutpat',
   'vulputate'
 ]);
+
+const SPACES = new Array(256);
+for (let i = 0; i < SPACES.length; i++) {
+  SPACES[i] = ' '.repeat(i);
+}
+module.exports.SPACES = /** @type {string[]} */ (SPACES);
