@@ -821,12 +821,58 @@ function title (str) {
 module.exports.title = title;
 
 /**
- * Strip leading and trailing whitespace.
- * @param {string} str
+ * Strip leading and trailing characters, by default whitespace.
+ * @param {string} str input string
+ * @param {string} [chars] chars to trim, if `undefined` will trim whitespace
  * @returns {string|SafeString}
  */
-function trim (str) {
-  return r.copySafeness(str, str.trim());
+function trim (str, chars) {
+  if (chars === undefined) {
+    return r.copySafeness(str, str.trim());
+  }
+
+  const charsLen = chars.length;
+  const strLen = str.length;
+  let start = 0;
+  let end = strLen - 1;
+
+  // Scan for the last left character not matching the input chars
+  for (let i = 0; i !== strLen; i++) {
+    const char = str[i];
+    let j = 0;
+    for (; j !== charsLen; j++) {
+      if (char === chars[j]) {
+        start++;
+        break;
+      }
+    }
+    if (j === charsLen) break;
+  }
+
+  // We've trimmed everything, fast path for no copy or slice
+  if (start === strLen) {
+    return '';
+  }
+
+  // Scan for the last right character not matching the input chars
+  for (let i = end; i !== start; i--) {
+    const char = str[i];
+    let j = 0;
+    for (; j !== charsLen; j++) {
+      if (char === chars[j]) {
+        end--;
+        break;
+      }
+    }
+    if (j === charsLen) break;
+  }
+
+  // We've trimmed nothing, fast path for no copy or slice
+  if (start === 0 && end === strLen - 1) {
+    return str;
+  }
+
+  return r.copySafeness(str, str.slice(start, end + 1));
 }
 
 module.exports.trim = trim;

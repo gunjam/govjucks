@@ -1304,6 +1304,18 @@ describe('filter', () => {
 
   it('trim', (t, done) => {
     equal('{{ "  foo " | trim }}', 'foo');
+    equal('{{ "aabcaafooabbc" | trim("abc") }}', 'foo');
+
+    // Stop scanning at first non-matching left char
+    equal('{{ "aabcaFafooabbc" | trim("abc") }}', 'Fafoo');
+
+    // Stop scanning at first non-matching right char
+    equal('{{ "aabcaafooaFbbc" | trim("abc") }}', 'fooaF');
+
+    // Trim everything
+    equal('{{ "            " | trim() }}', '');
+    equal('{{ "abcabcabcabc" | trim("abc") }}', '');
+
     equal('{{ str | trim }}', {
       str: r.markSafe('  foo ')
     }, 'foo');
