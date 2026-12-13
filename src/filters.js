@@ -2,6 +2,7 @@
 
 const lib = require('./lib');
 const r = require('./runtime');
+const { SPACES } = require('./constants.js');
 const { format } = require('node:util');
 
 const hasOwnProperty = Object.prototype.hasOwnProperty;
@@ -77,19 +78,16 @@ module.exports.capitalize = capitalize;
  * @param {string} str
  * @param {number} [width=80]
  */
-function center (str, width) {
+function center (str, width = 80) {
   str = normalize(str, '');
-  width = width || 80;
+  if (str.length >= width) return str;
 
-  if (str.length >= width) {
-    return str;
-  }
-
-  const spaces = width - str.length;
-  const pad = ' '.repeat(Math.floor(spaces / 2));
+  const space = width - str.length;
+  const padWidth = Math.floor(space / 2);
+  const pad = SPACES[padWidth] ?? ' '.repeat(padWidth);
   return r.copySafeness(
     str,
-    pad + str + (spaces % 2 === 0 ? pad : pad + ' ')
+    pad + str + (space % 2 === 0 ? pad : pad + ' ')
   );
 }
 
@@ -252,21 +250,18 @@ module.exports.groupby = groupby;
  * @param {boolean} [indentfirst=false]
  * @returns
  */
-function indent (str, width, indentfirst) {
+function indent (str, width = 4, indentfirst = false) {
   str = normalize(str, '');
-
-  if (str.length === 0) {
-    return str;
-  }
+  if (str.length === 0) return str;
 
   const lines = str.split('\n');
-  const sp = ' '.repeat(width || 4);
+  const sp = SPACES[width] ?? ' '.repeat(width);
   const nl = '\n' + sp;
   let res = indentfirst === true ? sp + lines[0] : lines[0];
 
   for (let i = 1, len = lines.length; i !== len; ++i) {
     const line = lines[i];
-    res += (line.length === 0) ? '\n' : nl + line;
+    res += line.length === 0 ? '\n' : nl + line;
   }
 
   return r.copySafeness(str, res);
@@ -1201,15 +1196,15 @@ module.exports.max = max;
  * within a `<script>` tag. Values that are `undefined` will return an empty
  * string.
  * @param {any} value Input value
- * @param {number} [indent] Number of spaces to indent the JSON string.
+ * @param {number} [indent=0] Number of spaces to indent the JSON string.
  * @returns {string} Escaped JSON string.
  */
-function tojson (value, indent) {
+function tojson (value, indent = 0) {
   if (value === undefined) {
     return '';
   }
 
-  const spaces = indent ? ' '.repeat(indent) : '';
+  const spaces = SPACES[indent] ?? ' '.repeat(indent);
   return new r.SafeString(lib.escapeJSON(JSON.stringify(value, null, spaces)));
 }
 
