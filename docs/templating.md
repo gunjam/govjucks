@@ -1317,7 +1317,7 @@ Post 3
 ### indent
 
 Indent a string using spaces.
-Default behaviour is *not* to indent the first line.
+Default behaviour is *not* to indent the first line or blank lines.
 Default indentation is 4 spaces.
 
 **Input**
@@ -1364,6 +1364,29 @@ Change default indentation to 6 spaces and indent the first line:
       one
       two
       three
+```
+
+Change default indentation to 2 spaces and indent blank lines
+(white space and newlines illustrated with • and ↵):
+
+**Input**
+
+```jinja
+{{ "one\n\ntwo" | indent(6, true, true) }}
+
+{{ "one\n\ntwo" | indent(6, false, false) }}
+```
+
+**Output**
+
+```jinja
+••one↵
+••↵
+••two
+↵
+one↵
+↵
+••two
 ```
 
 ### int

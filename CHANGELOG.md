@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### New features
+
+* Add parameter to the indent filter to allow the indentation of blank lines, inline with the [jinja version](https://jinja.palletsprojects.com/en/stable/templates/#jinja-filters.indent). [#53](https://github.com/gunjam/govjucks/pull/53) @gunjam
+
 ## v0.4.0
 
 This release includes bug fixes and refactors, notably the removal of Chokidar
