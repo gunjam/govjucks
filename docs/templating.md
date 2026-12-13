@@ -1791,6 +1791,21 @@ replaced, the second item is the replaced value.
 123.56
 ```
 
+Using a regular expression:
+
+**Input**
+
+```jinja
+{% set greeting = "hello hello" %}
+{{ greeting | replace(r/hello/g, "bye") }}
+```
+
+**Output**
+
+```jinja
+bye bye
+```
+
 Insert a replaced item before and after a value, by adding quote marks
 and replacing them surrounding an item:
 
