@@ -248,9 +248,10 @@ module.exports.groupby = groupby;
  * @param {string} str
  * @param {number} [width=4]
  * @param {boolean} [indentfirst=false]
+ * @param {boolean} [blank=false]
  * @returns
  */
-function indent (str, width = 4, indentfirst = false) {
+function indent (str, width = 4, indentfirst = false, blank = false) {
   str = normalize(str, '');
   if (str.length === 0) return str;
 
@@ -261,7 +262,7 @@ function indent (str, width = 4, indentfirst = false) {
 
   for (let i = 1, len = lines.length; i !== len; ++i) {
     const line = lines[i];
-    res += line.length === 0 ? '\n' : nl + line;
+    res += (line.length === 0 && !blank) ? '\n' : nl + line;
   }
 
   return r.copySafeness(str, res);

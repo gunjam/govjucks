@@ -471,6 +471,13 @@ describe('filter', () => {
       str: r.markSafe('one\ntwo\nthree')
     }, 'one\n    two\n    three');
 
+    equal('{{ "\n\n\n" | indent(2, false, false) }}',
+      '\n\n\n');
+    equal('{{ "\n\n\n" | indent(2, false, true) }}',
+      '\n  \n  \n  ');
+    equal('{{ "\n\n\n" | indent(2, true, true) }}',
+      '  \n  \n  \n  ');
+
     equal('{{ "" | indent }}', '');
     equal('{{ undefined | indent }}', '');
     equal('{{ undefined | indent(2) }}', '');
