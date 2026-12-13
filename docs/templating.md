@@ -2175,17 +2175,19 @@ You can use the indent argument to set the number of spaces for formatting.
 
 ### trim
 
-Strip leading and trailing whitespace:
+Strip leading and trailing characters, by default whitespace:
 
 **Input**
 
 ```jinja
-{{ "  foo " | trim }}
+{{ "   foo \n\n " | trim }}
+{{ "aacbbfooccab" | trim("abc") }}
 ```
 
 **Output**
 
 ```jinja
+foo
 foo
 ```
 
