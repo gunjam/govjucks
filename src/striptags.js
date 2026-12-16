@@ -1,11 +1,6 @@
 'use strict';
 
-// Scanner states.
-const STATE_PLAINTEXT = 1;
-const STATE_WHITESPACE = 2;
-const STATE_HTML = 3;
-
-// Character codes we need to recognise while scanning.
+// Character codes of characters we care about
 const LEFT_CHEVRON = 0x3C;
 const RIGHT_CHEVRON = 0x3E;
 const DASH = 0x2D;
@@ -16,17 +11,13 @@ const SPACE = 0x20;
 const TAB = 0x09;
 const NEW_LINE = 0x0A;
 const RETURN = 0x0D;
-const SPACE_FLAG = 1;
-const NEW_LINE_FLAG = 2;
 
-// Whitespace to write, space count + space type returns collapsed whitepace.
-const WHITE_SPACE = [
-  '',
-  '',
-  ' ',
-  '\n',
-  '\n\n',
-];
+// White space codes to pull out prebuilt strings (cheaper than "\n".repeat(n)).
+const WS_NONE = 0;
+const WS_SPACE = 1;
+const WS_BREAK = 2;
+const WS_DOUBLE_BREAK = 3;
+const WHITE_SPACE = ['', ' ', '\n', '\n\n'];
 
 /**
  * True if the character code is a whitespace character (space, tab, LF or CR).
@@ -44,169 +35,143 @@ function isWhitespace (code) {
  * @returns {string} tag stripped text
  */
 module.exports = function striptags (html, preserveLinebreaks) {
-  let length = html.length;
+  const length = html.length;
   let output = '';
-
-  if (length === 0) {
-    return output;
-  }
-
-  let state = STATE_PLAINTEXT;
-  let spaceCount = 0;
-  let inSpaceChar = SPACE_FLAG;
-  let inQuoteChar = 0;
-  let newLineChar = SPACE_FLAG;
-  let newLineLimit = 1;
-  let code = 0;
+  let textStart = 0;
   let idx = 0;
+  let code = 0;
+  let ws = WS_NONE;
 
-  // When preserving line breaks, a run of whitespace may collapse to one or
-  // two line breaks rather than a single space.
-  if (preserveLinebreaks) {
-    newLineChar = NEW_LINE_FLAG;
-    newLineLimit = 2;
-  }
+  // Scan string
+  while (idx < length) {
+    code = html.charCodeAt(idx);
 
-  // Trim leading whitespace.
-  while (idx !== length && isWhitespace(html.charCodeAt(idx))) {
+    // Standard text, continue
+    if (code > SPACE && code !== LEFT_CHEVRON) {
+      idx++;
+      continue;
+    }
+
+    // If there's only one space we don't need to collapse it or slice around it
+    // so bump the index past it and keep going.
+    if (code === SPACE && idx !== textStart) {
+      const next = html.charCodeAt(idx + 1);
+      if (next > SPACE && next !== LEFT_CHEVRON) {
+        idx += 2;
+        continue;
+      }
+    }
+
+    // Potential opening tag
+    if (code === LEFT_CHEVRON) {
+      const next = html.charCodeAt(idx + 1);
+
+      // '<' followed by whitespace or the end of input is not a tag, so don't
+      // slice, keep scanning.
+      if (idx + 1 === length || isWhitespace(next)) {
+        idx++;
+        continue;
+      }
+
+      // We must be in a tag, so add any accumulated whitespace to the output
+      // (unless the output is empty as we want a trimmed result), then slice
+      // out everything we've scanned so far and add it to the output.
+      if (idx !== textStart) {
+        if (ws !== WS_NONE) {
+          if (output.length !== 0) output += WHITE_SPACE[ws];
+          ws = WS_NONE;
+        }
+        output += html.slice(textStart, idx);
+      }
+
+      // Find the index of the closing chevron, whether we're in a comment or a
+      // standard tag.
+      let end = -1;
+      if (next === EXCLAMATION &&
+        html.charCodeAt(idx + 2) === DASH &&
+        html.charCodeAt(idx + 3) === DASH) {
+        // Find closing comment tag
+        end = html.indexOf('-->', idx + 4);
+        if (end !== -1) end += 2;
+      } else {
+        // The tag only ends at the first '>' outside a quoted attribute value.
+        let j = idx + 1;
+        while (j < length) {
+          const c = html.charCodeAt(j);
+          if (c === RIGHT_CHEVRON) {
+            end = j;
+            break;
+          }
+          if (c === DOUBLE_QUOTE || c === SINGLE_QUOTE) {
+            j = html.indexOf(c === DOUBLE_QUOTE ? '"' : '\'', j + 1);
+            if (j === -1) break;
+          }
+          j++;
+        }
+      }
+
+      // No closing '>' found, keep everything as text.
+      if (end === -1) {
+        textStart = idx;
+        break;
+      }
+
+      // End of tag, move textStart beyond it and continue scanning.
+      idx = textStart = end + 1;
+      continue;
+    }
+
+    // Handle whitespace (can't be a single space due to previous check)
+    if (isWhitespace(code)) {
+      // Slice out the text we've scanned so far, while we determine how to
+      // handle the whitespace.
+      if (idx !== textStart) {
+        if (ws !== WS_NONE) {
+          if (output.length !== 0) output += WHITE_SPACE[ws];
+          ws = WS_NONE;
+        }
+        output += html.slice(textStart, idx);
+      }
+
+      // Scan consecutive whitespace and collapse:
+      // If preserving line breaks:
+      //  * Multiple spaces and tabs become a single space
+      //  * Multiple spaces, tabs and a single return becomes a single return
+      //  * Multiple spaces, tabs and returns becomes a maximum of two returns
+      // else
+      //  * Multiple spaces, tabs and returns become a single space
+      do {
+        if (code === SPACE || code === TAB) {
+          if (ws === WS_NONE) ws = WS_SPACE;
+        } else if (!preserveLinebreaks) {
+          ws = WS_SPACE;
+        } else {
+          // Count CRLF as a single line break.
+          if (code === RETURN && html.charCodeAt(idx + 1) === NEW_LINE) idx++;
+          ws = ws === WS_BREAK || ws === WS_DOUBLE_BREAK ? WS_DOUBLE_BREAK : WS_BREAK;
+        }
+        idx++;
+        code = html.charCodeAt(idx);
+      } while (isWhitespace(code));
+
+      textStart = idx;
+      continue;
+    }
+
+    // Other control characters are treated as text.
     idx++;
   }
 
-  // Trim trailing whitespace.
-  while (idx !== length && isWhitespace(html.charCodeAt(length - 1))) {
-    length--;
-  }
+  // Slice out the final lot of text, There can be whitespace left if there
+  // was a tag or comment without a closing '>', so slide end back over it.
+  let end = length;
+  while (end > textStart && isWhitespace(html.charCodeAt(end - 1))) end--;
 
-  // The string was entirely whitespace.
-  if (idx === length) {
-    return output;
-  }
-
-  let textStart = idx;
-  while (idx !== length) {
-    if (state === STATE_PLAINTEXT) {
-      // Scan plaintext until a tag or whitespace char is found. Normal text
-      // characters (code > SPACE and not '<') are the common case, so fast
-      // path them with a single comparison before handling the rest.
-      while (idx !== length) {
-        code = html.charCodeAt(idx);
-        if (code > SPACE && code !== LEFT_CHEVRON) {
-          idx++;
-          continue;
-        }
-        if (code === LEFT_CHEVRON) {
-          output += html.slice(textStart, idx);
-          state = STATE_HTML;
-          idx++;
-          break;
-        }
-        if (code === SPACE || code === TAB) {
-          output += html.slice(textStart, idx);
-          state = STATE_WHITESPACE;
-          spaceCount = 1;
-          idx++;
-          break;
-        }
-        if (code === NEW_LINE || code === RETURN) {
-          output += html.slice(textStart, idx);
-          state = STATE_WHITESPACE;
-          spaceCount = 1;
-          inSpaceChar = newLineChar;
-          idx++;
-          break;
-        }
-        // Other control chars (< SPACE) are treated as normal text.
-        idx++;
-      }
-    } else if (state === STATE_WHITESPACE) {
-      // Collapse a run of whitespace characters.
-      while (idx !== length) {
-        code = html.charCodeAt(idx);
-        if (code === SPACE || code === TAB) {
-          if (spaceCount === 0) spaceCount = 1;
-        } else if (code === NEW_LINE || code === RETURN) {
-          if (spaceCount !== newLineLimit) {
-            if (inSpaceChar !== newLineChar) spaceCount = 0;
-            spaceCount++;
-            inSpaceChar = newLineChar;
-          }
-        } else if (code === LEFT_CHEVRON) {
-          state = STATE_HTML;
-          idx++;
-          break;
-        } else {
-          // End of the whitespace run: emit the collapsed whitespace (unless
-          // it is leading whitespace) and switch back to plaintext.
-          if (spaceCount !== 0 && output.length !== 0) {
-            output += WHITE_SPACE[inSpaceChar + spaceCount];
-            inSpaceChar = SPACE_FLAG;
-          }
-          spaceCount = 0;
-          state = STATE_PLAINTEXT;
-          textStart = idx;
-          idx++;
-          break;
-        }
-        idx++;
-      }
-    } else {
-      // STATE_HTML: scan over (and discard) a tag or comment.
-      code = html.charCodeAt(idx);
-
-      // An HTML comment: skip to the closing '-->'.
-      if (code === EXCLAMATION &&
-        html.charCodeAt(idx + 1) === DASH &&
-        html.charCodeAt(idx + 2) === DASH) {
-        idx += 5;
-        while (idx !== length) {
-          if (html.charCodeAt(idx) === RIGHT_CHEVRON &&
-            html.charCodeAt(idx - 1) === DASH &&
-            html.charCodeAt(idx - 2) === DASH) {
-            textStart = idx++;
-            state = STATE_WHITESPACE;
-            break;
-          }
-          idx++;
-        }
-        continue;
-      }
-
-      // A whitespace char immediately after '<' means it is not a valid tag,
-      // so treat the '<' as literal plaintext.
-      if (isWhitespace(code)) {
-        if (spaceCount !== 0) output += WHITE_SPACE[inSpaceChar + spaceCount];
-        state = STATE_WHITESPACE;
-        output += '<';
-        spaceCount = 1;
-        inSpaceChar = code === SPACE || code === TAB ? SPACE_FLAG : newLineChar;
-        idx++;
-        continue;
-      }
-
-      // Scan to the end of the tag, respecting quoted attributes.
-      while (idx !== length) {
-        code = html.charCodeAt(idx);
-        if (code === RIGHT_CHEVRON) {
-          if (inQuoteChar === 0) {
-            state = STATE_WHITESPACE;
-            textStart = idx++;
-            break;
-          }
-        } else if (code === DOUBLE_QUOTE || code === SINGLE_QUOTE) {
-          if (code === inQuoteChar) {
-            inQuoteChar = 0;
-          } else if (inQuoteChar === 0) {
-            inQuoteChar = code;
-          }
-        }
-        idx++;
-      }
-    }
-  }
-
-  // Emit any trailing plaintext that followed the last tag.
-  if (textStart !== length - 1 || output.length === 0) {
-    output += html.slice(textStart, length);
+  // Still not at the end of the string, output any remaining whitespace
+  // followed by the last slice of text.
+  if (end > textStart) {
+    if (ws !== WS_NONE && output.length !== 0) output += WHITE_SPACE[ws];
+    output += html.slice(textStart, end);
   }
 
   return output;

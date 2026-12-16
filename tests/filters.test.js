@@ -1292,13 +1292,41 @@ describe('filter', () => {
       html: ' < '
     }, '&lt;');
 
-    // Still collapse spaces
+    // Trim
+    equal('{{ html | striptags }}', {
+      html: '  example text  '
+    }, 'example text');
+    equal('{{ html | striptags }}', {
+      html: '\n\nexample text\n\n'
+    }, 'example text');
+
+    // Collapse spaces
+    equal('{{ html | striptags }}', {
+      html: 'example   text'
+    }, 'example text');
+
+    // Collapse spaces in not tags
     equal('{{ html | striptags }}', {
       html: 'example text <  p> <  div>'
     }, 'example text &lt; p&gt; &lt; div&gt;');
 
-    // Copy safeness
-    equal('{{ html | safe |striptags }}', {
+    // Collapse spaces into breaks (preserve line breaks)
+    equal('{{ html | striptags(true) }}', {
+      html: 'example \n text'
+    }, 'example\ntext');
+
+    // Collapse spaces into breaks, keep spaces without breaks
+    equal('{{ html | striptags(true) }}', {
+      html: 'example \n text test'
+    }, 'example\ntext test');
+
+    // Collapse breaks into a maximum of 2
+    equal('{{ html | striptags(true) }}', {
+      html: 'example \n\n\n\n text'
+    }, 'example\n\ntext');
+
+    // Copy safeness (output should not be escaped)
+    equal('{{ html | safe | striptags }}', {
       html: 'example text <  p> <  div>'
     }, 'example text < p> < div>');
 
