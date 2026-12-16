@@ -2209,37 +2209,75 @@ foo
 ### truncate
 
 Return a truncated copy of the string. The length is specified with the first
-parameter which defaults to 255. If the second parameter is true the filter
-will cut the text at length. Otherwise it will discard the last word. If the
-text was in fact truncated it will append an ellipsis sign ("...").
-A different ellipsis sign than "(...)"  can be specified using the third parameter.
+parameter which defaults to 255. The length is inclusive of the ellipsis string,
+which will be appended if truncating is required. For example truncating to a
+length of 10 on a 12 character word would result in 7 characters of the input
+string and 3 for the ellpisis ("...").
 
-Truncate to 3 characters:
+If the second parameter (breakwords) is `true` the filter will cut the text at
+length. Otherwise it will discard the last word. A different ellipsis sign than
+"..." can be specified using the third parameter. The fourth parameter is the
+leeway, which gives a tolerance margin to avoid truncation, if the string is
+within the length and the given leeway it will not be truncated. The default
+leeway is 5.
+
+Truncate to 9 characters (6 for string, 3 for ellipsis), no break words so baz
+discarded:
 
 **Input**
 
 ```jinja
-{{ "foo bar" | truncate(3) }}
+{{ "foo bar baz qux" | truncate(9) }}
 ```
 
 **Output**
 
 ```jinja
-foo(...)
+foo...
 ```
 
-Truncate to 6 characters and replace "..." with a  "?":
+Truncate to 9 characters breaking words:
 
 **Input**
 
 ```jinja
-{{ "foo bar baz" | truncate(6, true, "?") }}
+{{ "foo bar baz qux" | truncate(9, true) }}
 ```
 
 **Output**
 
 ```jinja
-foo ba ?
+"foo ba..."
+```
+
+15 character string truncated to 11, default leeway of 5 means nothing is
+removed:
+
+**Input**
+
+```jinja
+{{ "foo bar baz qux" | truncate(11) }}
+```
+
+**Output**
+
+```jinja
+foo bar baz qux
+```
+
+This time leeway is set to zero, truncate to 11 (10 characters plus 1 for '?'),
+no broken words means baz is discarded:
+
+**Input**
+
+```jinja
+{{ "foo bar baz qux" | truncate(11, false, '?', 0) }}
+```
+
+**Output**
+
+```jinja
+foo bar?
 ```
 
 ### unique

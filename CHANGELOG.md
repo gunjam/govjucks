@@ -7,6 +7,7 @@
 * Add parameter to the indent filter to allow the indentation of blank lines, inline with the [jinja version](https://jinja.palletsprojects.com/en/stable/templates/#jinja-filters.indent). [#53](https://github.com/gunjam/govjucks/pull/53) @gunjam
 * Add reverse parameter and keyword arg support to the dictsort filter to match the [jinja dictsort filter](https://jinja.palletsprojects.com/en/stable/templates/#jinja-filters.dictsort) [#49](https://github.com/gunjam/govjucks/pull/49) @gunjam
 * Add parameter to the trim filter to trim characters other than whitespace, matching the [jinja trim filter](https://jinja.palletsprojects.com/en/stable/templates/#jinja-filters.trim). [#54](https://github.com/gunjam/govjucks/pull/54) @gunjam
+* Add leeway parameter to the truncate filter to allow margin when truncating to length, changes trimming behavior so max length is inclusive of the end string (eg: "...") length matching the [jinja truncate filter](https://jinja.palletsprojects.com/en/stable/templates/#jinja-filters.truncate). [#56](https://github.com/gunjam/govjucks/pull/56) @gunjam
 
 ### Fixes
 

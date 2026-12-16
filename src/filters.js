@@ -874,33 +874,40 @@ module.exports.trim = trim;
 
 /**
  * Return a truncated copy of the string. The length is specified with the first
- * parameter which defaults to 255. If the second parameter is true the filter
- * will cut the text at length. Otherwise it will discard the last word. If the
- * text was in fact truncated it will append an ellipsis sign ("...").
- * A different ellipsis sign than "(...)"  can be specified using the third
- * parameter.
+ * parameter which defaults to 255. The length is inclusive of the ellipsis
+ * string, which will be appended if truncating is required. For example
+ * truncating to a length of 10 on a 12 character word would result in 7
+ * characters of the input string and 3 for the ellpisis ("...").
+ *
+ * If the second parameter (breakwords) is `true` the filter will cut the text
+ * at length. Otherwise it will discard the last word. A different ellipsis sign
+ * than "..." can be specified using the third parameter. The fourth parameter
+ * is the leeway, which gives a tolerance margin to avoid truncation, if the
+ * string is within the length and the given leeway it will not be truncated.
+ * The default leeway is 5.
  * @param {string} input
  * @param {number} [length=255]
  * @param {boolean} [killwords=false]
  * @param {string} [end='...']
+ * @param {number} [leeway=5]
  * @returns {string|SafeString}
  */
-function truncate (input, length, killwords, end) {
+function truncate (input, length = 255, killwords = false, end = '...', leeway = 5) {
   let res = normalize(input, '');
-  length = length || 255;
-
-  if (res.length <= length) {
+  if (res.length <= length + leeway) {
     return input;
   }
 
-  if (killwords !== true) {
-    const idx = res.lastIndexOf(' ', length);
-    if (idx > -1) {
-      length = idx;
-    }
+  const lengthWithoutEnd = length - end.length;
+
+  if (killwords) {
+    return res.slice(0, lengthWithoutEnd) + end;
   }
 
-  res = `${res.substring(0, length)}${end ?? '...'}`;
+  const idx = res.lastIndexOf(' ', lengthWithoutEnd);
+  length = idx > -1 ? idx : lengthWithoutEnd;
+
+  res = res.slice(0, length) + end;
   return r.copySafeness(input, res);
 }
 
