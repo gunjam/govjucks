@@ -725,7 +725,7 @@ describe('filter', () => {
         ]
       }, 'my page, next page');
 
-      equal('{{ titles | map("truncate", 2, true, "_") | join(", ")  }}', {
+      equal('{{ titles | map("truncate", 3, true, "_") | join(", ")  }}', {
         titles: [
           'LOOOOOOOOOOOONG, LOOOOOOOOOOOONG',
           'LOOOOOOOOOOOONG, LOOOOOOOOOOOONG',
@@ -1352,15 +1352,30 @@ describe('filter', () => {
   });
 
   it('truncate', (t, done) => {
-    equal('{{ "foo bar" | truncate(3) }}', 'foo...');
-    equal('{{ "foo bar baz" | truncate(6) }}', 'foo...');
-    equal('{{ "foo bar baz" | truncate(7) }}', 'foo bar...');
-    equal('{{ "foo bar baz" | truncate(5, true) }}', 'foo b...');
-    equal('{{ "foo bar baz" | truncate(6, true, "?") }}', 'foo ba?');
-    equal('{{ "foo bar" | truncate(3) }}', {
-      str: r.markSafe('foo bar')
-    }, 'foo...');
+    equal('{{ "foo bar baz qux" | truncate(9) }}', 'foo...');
+    equal('{{ "foo bar baz qux" | truncate(9, true) }}', 'foo ba...');
+    equal('{{ "foo bar baz qux" | truncate(11) }}', 'foo bar baz qux');
+    equal('{{ "foo bar baz qux" | truncate(11, false, "...", 0) }}', 'foo bar...');
 
+    // Jinja tests
+    const data = 'foobar baz bar'.repeat(1000);
+    equal('{{ data | truncate(15, true, "]]]") }}', { data }, 'foobar baz b]]]');
+    equal('{{ data | truncate(15, false, "]]]") }}', { data }, 'foobar baz]]]');
+    equal('{{ "foobar baz bar" | truncate(15) }}', 'foobar baz bar');
+
+    // Short
+    equal('{{ "foo bar baz" | truncate(9) }}', 'foo bar baz');
+    equal('{{ "foo bar baz" | truncate(9, true) }}', 'foo bar baz');
+
+    // End & length
+    equal('{{ "Joel is a slug" | truncate(7, true) }}', 'Joel...');
+
+    // Marksafe
+    equal('{{ str | truncate(6, false, "...", 0) }}', {
+      str: r.markSafe('fo> bar')
+    }, 'fo>...');
+
+    // Missing
     equal('{{ undefined | truncate(3) }}', '');
     equal('{{ undefined | truncate(6) }}', '');
     equal('{{ undefined | truncate(7) }}', '');
