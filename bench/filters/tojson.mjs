@@ -12,7 +12,7 @@ summary(() => {
 
   group('tojson - string', () => {
     bench('govjucks', () => {
-      gTojson("some kind of test string");
+      gTojson('some kind of test string');
     });
   });
 
@@ -25,8 +25,8 @@ summary(() => {
   group('tojson - object', () => {
     bench('govjucks', () => {
       gTojson({
-        property: "value",
-        nested: { property: "value" }
+        property: 'value',
+        nested: { property: 'value' }
       });
     });
   });
@@ -34,8 +34,8 @@ summary(() => {
   group('tojson - object indented', () => {
     bench('govjucks', () => {
       gTojson({
-        property: "value",
-        nested: { property: "value" }
+        property: 'value',
+        nested: { property: 'value' }
       }, 2);
     });
   });
