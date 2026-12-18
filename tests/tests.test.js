@@ -58,23 +58,23 @@ describe('tests', () => {
   it('should support "is defined" in {% if %} expressions', () => {
     assert.equal(
       render('{% if foo is defined %}defined{% else %}undefined{% endif %}',
-        {})
-      , 'undefined');
+        {}),
+      'undefined');
     assert.equal(
       render('{% if foo is defined %}defined{% else %}undefined{% endif %}',
-        { foo: null })
-      , 'defined');
+        { foo: null }),
+      'defined');
   });
 
   it('should support "is not defined" in {% if %} expressions', () => {
     assert.equal(
       render('{% if foo is not defined %}undefined{% else %}defined{% endif %}',
-        {})
-      , 'undefined');
+        {}),
+      'undefined');
     assert.equal(
       render('{% if foo is not defined %}undefined{% else %}defined{% endif %}',
-        { foo: null })
-      , 'defined');
+        { foo: null }),
+      'defined');
   });
 
   it('undefined should detect undefinedness', () => {

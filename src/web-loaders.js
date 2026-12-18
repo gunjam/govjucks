@@ -74,6 +74,7 @@ class WebLoader extends Loader {
         if (ajax.status === 0 || ajax.status === 200) {
           cb(null, ajax.responseText);
         } else {
+          /* eslint-disable-next-line n/no-callback-literal */
           cb({
             status: ajax.status,
             content: ajax.responseText
