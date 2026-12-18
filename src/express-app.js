@@ -1,4 +1,4 @@
-const path = require('node:path');
+import { extname } from 'node:path';
 
 /**
  *
@@ -6,12 +6,12 @@ const path = require('node:path');
  * @param {import("express").Application} app
  * @returns
  */
-module.exports = function express (env, app) {
+export default function express (env, app) {
   function GovjucksView (name, opts) {
     this.name = name;
     this.path = name;
     this.defaultEngine = opts.defaultEngine;
-    this.ext = path.extname(name);
+    this.ext = extname(name);
     if (!this.ext && !this.defaultEngine) {
       throw new Error('No default engine was specified and no extension was provided.');
     }
@@ -31,4 +31,4 @@ module.exports = function express (env, app) {
   app.set('nunjucksEnv', env);
 
   return env;
-};
+}

@@ -1,9 +1,7 @@
-'use strict';
-
-const assert = require('node:assert/strict');
-const { describe, it } = require('node:test');
-const lib = require('../src/lib');
-const lexer = require('../src/lexer');
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import * as lib from '../src/lib.js';
+import * as lexer from '../src/lexer.js';
 
 function _hasTokens (ws, tokens, types) {
   let i;

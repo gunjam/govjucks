@@ -1,7 +1,5 @@
-'use strict';
-
-const nodes = require('./nodes');
-const lib = require('./lib');
+import * as nodes from './nodes.js';
+import * as lib from './lib.js';
 
 let sym = 0;
 function gensym () {
@@ -198,10 +196,6 @@ function cps (ast, asyncFilters) {
   return convertStatements(liftSuper(liftFilters(ast, asyncFilters)));
 }
 
-function transform (ast, asyncFilters) {
+export function transform (ast, asyncFilters) {
   return cps(ast, asyncFilters || []);
 }
-
-module.exports = {
-  transform
-};

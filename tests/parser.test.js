@@ -1,10 +1,8 @@
-'use strict';
-
-const assert = require('node:assert/strict');
-const { describe, it } = require('node:test');
-const lib = require('../src/lib');
-const nodes = require('../src/nodes');
-const parser = require('../src/parser');
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import * as lib from '../src/lib.js';
+import * as nodes from '../src/nodes.js';
+import * as parser from '../src/parser.js';
 
 function _isAST (node1, node2) {
   // Compare ASTs

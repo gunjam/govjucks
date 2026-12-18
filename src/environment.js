@@ -1,17 +1,19 @@
-'use strict';
+import { EventEmitter } from 'node:events';
+import fastfall from 'fastfall';
+import * as lib from './lib.js';
+import * as compiler from './compiler.js';
+import * as filters from './filters.js';
+import * as loaders from './loaders.js';
+import * as tests from './tests.js';
+import globals from './globals.js';
+import globalRuntime, { handleError, Frame } from './runtime.js';
+import expressApp from './express-app.js';
+import NullObject from './null-object.js';
 
-const waterfall = require('fastfall')();
-const lib = require('./lib');
-const compiler = require('./compiler');
-const filters = require('./filters');
-const { FileSystemLoader, WebLoader, PrecompiledLoader } = require('./loaders');
-const tests = require('./tests');
-const globals = require('./globals');
-const globalRuntime = require('./runtime');
-const { handleError, Frame } = globalRuntime;
-const expressApp = require('./express-app');
-const NullObject = require('./null-object');
-const { EventEmitter } = require('./loader');
+// The browser build swaps loaders.js for web-loaders.js, so only one of
+// FileSystemLoader / WebLoader will be defined.
+const { FileSystemLoader, WebLoader, PrecompiledLoader } = loaders;
+const waterfall = fastfall();
 
 // If the user is using the async API, *always* call it
 // asynchronously even if the template was synchronous.
@@ -37,7 +39,7 @@ const noopTmplSrc = {
   }
 };
 
-class Environment extends EventEmitter {
+export class Environment extends EventEmitter {
   constructor (loaders, opts) {
     super();
 
@@ -346,7 +348,7 @@ class Environment extends EventEmitter {
   }
 }
 
-class Context {
+export class Context {
   constructor (ctx, blocks, env) {
     blocks = NullObject.isNullObject(blocks)
       ? blocks
@@ -428,7 +430,7 @@ class Context {
   }
 }
 
-class Template {
+export class Template {
   constructor (src, env, path, eagerCompile, pathResolver) {
     this.env = env ?? new Environment();
     this.pathResolver = pathResolver;
@@ -610,9 +612,3 @@ class Template {
     return blocks;
   }
 }
-
-module.exports = {
-  Environment,
-  Template,
-  Context,
-};

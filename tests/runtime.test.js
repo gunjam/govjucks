@@ -1,8 +1,6 @@
-'use strict';
-
-const assert = require('node:assert/strict');
-const { describe, it } = require('node:test');
-const { finish, render } = require('./util');
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { finish, render } from './util.js';
 
 describe('runtime', function () {
   it('should report the failed function calls to symbols', (t, done) => {

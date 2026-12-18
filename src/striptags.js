@@ -1,5 +1,3 @@
-'use strict';
-
 // Character codes of characters we care about
 const LEFT_CHEVRON = 0x3C;
 const RIGHT_CHEVRON = 0x3E;
@@ -34,7 +32,7 @@ function isWhitespace (code) {
  * @param {boolean} preserveLinebreaks
  * @returns {string} tag stripped text
  */
-module.exports = function striptags (html, preserveLinebreaks) {
+export default function striptags (html, preserveLinebreaks) {
   const length = html.length;
   let output = '';
   let textStart = 0;
@@ -175,4 +173,4 @@ module.exports = function striptags (html, preserveLinebreaks) {
   }
 
   return output;
-};
+}

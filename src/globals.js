@@ -1,7 +1,5 @@
-'use strict';
-
-const { LOREM_IPSUM_WORDS } = require('./constants');
-const { makeMacro, SafeString } = require('./runtime');
+import { LOREM_IPSUM_WORDS } from './constants.js';
+import { makeMacro, SafeString } from './runtime.js';
 
 function cycler (items) {
   let index = -1;
@@ -36,7 +34,7 @@ function joiner (sep) {
   };
 }
 
-function randomBetween (min, max) {
+export function randomBetween (min, max) {
   return ~~(Math.random() * (max - min + 1) + min);
 }
 
@@ -104,7 +102,7 @@ function lipsum (num = 5, html = true, min = 20, max = 100) {
 // Making this a function instead so it returns a new object
 // each time it's called. That way, if something like an environment
 // uses it, they will each have their own copy.
-function globals () {
+export default function globals () {
   return {
     range (start, stop, step) {
       if (typeof stop === 'undefined') {
@@ -142,6 +140,3 @@ function globals () {
     ),
   };
 }
-
-module.exports = globals;
-module.exports.randomBetween = randomBetween;

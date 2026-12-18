@@ -1,12 +1,10 @@
-'use strict';
-
-const assert = require('node:assert');
-const fs = require('node:fs');
-const { describe, it } = require('node:test');
-const { Template, Environment } = require('../src/environment');
-const {
+import assert from 'node:assert';
+import fs from 'node:fs';
+import { describe, it } from 'node:test';
+import { Template, Environment } from '../src/environment.js';
+import {
   render, equal, finish, isSlim, Loader
-} = require('./util');
+} from './util.js';
 
 describe('compiler', () => {
   it('should compile templates', (t, done) => {

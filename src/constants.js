@@ -1,4 +1,4 @@
-module.exports.LOREM_IPSUM_WORDS = /** @type {const} */ ([
+export const LOREM_IPSUM_WORDS = /** @type {const} */ ([
   'a',
   'ac',
   'accumsan',
@@ -187,8 +187,7 @@ module.exports.LOREM_IPSUM_WORDS = /** @type {const} */ ([
   'vulputate'
 ]);
 
-const SPACES = new Array(256);
+export const SPACES = /** @type {string[]} */ (new Array(256));
 for (let i = 0; i < SPACES.length; i++) {
   SPACES[i] = ' '.repeat(i);
 }
-module.exports.SPACES = /** @type {string[]} */ (SPACES);

@@ -1,8 +1,6 @@
-'use strict';
+import neostandard from 'neostandard';
 
-const neostandard = require('neostandard');
-
-module.exports = [
+export default [
   ...neostandard({
     ignores: neostandard.resolveIgnoresFromGitignore(),
     semi: true,

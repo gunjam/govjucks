@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Breaking changes
+
+* Govjucks is now an ES module package. It can still be loaded from CommonJS with `const govjucks = require('govjucks')` (no `.default` needed) using Node's `require(esm)` support, so the minimum supported Node version is now 22.19.0.
+
 ### New features
 
 * Add parameter to the indent filter to allow the indentation of blank lines, inline with the [jinja version](https://jinja.palletsprojects.com/en/stable/templates/#jinja-filters.indent). [#53](https://github.com/gunjam/govjucks/pull/53) @gunjam

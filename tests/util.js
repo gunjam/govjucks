@@ -1,14 +1,12 @@
-'use strict';
-
-const assert = require('node:assert/strict');
-const { beforeEach } = require('node:test');
-const govjucks = require('../index.js');
+import assert from 'node:assert/strict';
+import { beforeEach } from 'node:test';
+import * as govjucks from '../index.js';
 const Environment = govjucks.Environment;
-const Loader = govjucks.FileSystemLoader;
+export const Loader = govjucks.FileSystemLoader;
 const Template = govjucks.Template;
 const precompileString = govjucks.precompileString;
 const templatesPath = 'tests/templates';
-const isSlim = false;
+export const isSlim = false;
 
 let numAsyncs;
 let doneHandler;
@@ -18,7 +16,7 @@ beforeEach(() => {
   doneHandler = null;
 });
 
-function equal (str, ctx, opts, str2, env) {
+export function equal (str, ctx, opts, str2, env) {
   if (typeof ctx === 'string') {
     env = opts;
     str2 = ctx;
@@ -35,7 +33,7 @@ function equal (str, ctx, opts, str2, env) {
   assert.equal(res, str2);
 }
 
-function jinjaEqual (str, ctx, str2, env) {
+export function jinjaEqual (str, ctx, str2, env) {
   const jinjaUninstalls = [govjucks.installJinjaCompat()];
   try {
     return equal(str, ctx, str2, env);
@@ -46,7 +44,7 @@ function jinjaEqual (str, ctx, str2, env) {
   }
 }
 
-function finish (done) {
+export function finish (done) {
   if (numAsyncs > 0) {
     doneHandler = done;
   } else {
@@ -54,7 +52,7 @@ function finish (done) {
   }
 }
 
-function normEOL (str) {
+export function normEOL (str) {
   if (!str) {
     return str;
   }
@@ -66,7 +64,7 @@ function randomTemplateName () {
   return rand + '.njk';
 }
 
-function render (str, ctx, opts, env, cb) {
+export function render (str, ctx, opts, env, cb) {
   if (typeof ctx === 'function') {
     cb = ctx;
     ctx = null;
@@ -171,11 +169,3 @@ function render (str, ctx, opts, env, cb) {
     });
   }
 }
-
-module.exports.render = render;
-module.exports.equal = equal;
-module.exports.jinjaEqual = jinjaEqual;
-module.exports.finish = finish;
-module.exports.normEOL = normEOL;
-module.exports.isSlim = isSlim;
-module.exports.Loader = Loader;

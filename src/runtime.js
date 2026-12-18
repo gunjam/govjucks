@@ -1,12 +1,10 @@
-'use strict';
-
-const lib = require('./lib');
-const NullObject = require('./null-object');
+import * as lib from './lib.js';
+import NullObject from './null-object.js';
 
 const arrayFrom = Array.from;
 const kKeywords = Symbol('keywordArgs');
 
-class Frame {
+export class Frame {
   /**
    * Frames keep track of scoping both at compile-time and run-time so
    * we know how to access variables. Block tags can introduce special
@@ -151,7 +149,7 @@ class Frame {
  * @param {function} func
  * @returns {function}
  */
-function makeMacro (params, func) {
+export function makeMacro (params, func) {
   const paramCount = params.length;
   return function (...args) {
     const kwArgs = args[args.length - 1];
@@ -173,7 +171,7 @@ function makeMacro (params, func) {
  * @param {object} obj
  * @returns {KeywordArgs}
  */
-function makeKeywordArgs (obj) {
+export function makeKeywordArgs (obj) {
   obj[kKeywords] = true;
   return obj;
 }
@@ -183,7 +181,7 @@ function makeKeywordArgs (obj) {
  * @param {object} obj
  * @returns {boolean}
  */
-function isKeywordArgs (obj) {
+export function isKeywordArgs (obj) {
   return obj?.[kKeywords] ?? false;
 }
 
@@ -194,7 +192,7 @@ function isKeywordArgs (obj) {
  * @param {object} obj
  * @returns {boolean}
  */
-function getKeywordArg (val, kwArgs, param) {
+export function getKeywordArg (val, kwArgs, param) {
   if (isKeywordArgs(val)) {
     return kwArgs[param];
   }
@@ -209,7 +207,7 @@ function getKeywordArg (val, kwArgs, param) {
  * @param {any} val
  * @returns {SafeString|any}
  */
-function SafeString (val) {
+export function SafeString (val) {
   if (typeof val !== 'string') {
     return val;
   }
@@ -245,7 +243,7 @@ SafeString.isSafeString = function isSafeString (val = '') {
   return val instanceof SafeString;
 };
 
-function copySafeness (dest, target) {
+export function copySafeness (dest, target) {
   if (SafeString.isSafeString(dest)) {
     return new SafeString(target);
   }
@@ -258,7 +256,7 @@ function copySafeness (dest, target) {
  * @param {string|function} val
  * @returns {SafeString|function}
  */
-function markSafe (val) {
+export function markSafe (val) {
   switch (typeof val) {
     case 'string':
       return new SafeString(val);
@@ -284,7 +282,7 @@ function markSafe (val) {
  * @param {boolean} autoescape
  * @returns {string|SafeString}
  */
-function suppressValue (val, autoescape) {
+export function suppressValue (val, autoescape) {
   if (val === undefined || val === null) {
     return '';
   }
@@ -304,7 +302,7 @@ function suppressValue (val, autoescape) {
  * @throws {TemplateError}
  * @returns {any}
  */
-function ensureDefined (val, lineno, colno) {
+export function ensureDefined (val, lineno, colno) {
   if (val === null || val === undefined) {
     throw new lib.TemplateError(
       'attempted to output null or undefined value',
@@ -315,7 +313,7 @@ function ensureDefined (val, lineno, colno) {
   return val;
 }
 
-function memberLookup (obj, val) {
+export function memberLookup (obj, val) {
   const ov = obj?.[val];
   if (typeof ov !== 'function') {
     return ov;
@@ -334,7 +332,7 @@ function memberLookup (obj, val) {
  * @throws {ReferenceError|TypeError}
  * @returns {ReturnType<InputFunction>}
  */
-function callWrap (func, name, context, args) {
+export function callWrap (func, name, context, args) {
   if (!func) {
     throw new ReferenceError(`Unable to call \`${name}\`, which is undefined or falsey`);
   }
@@ -351,7 +349,7 @@ function callWrap (func, name, context, args) {
  * @param {string} name name of the function
  * @throws {ReferenceError|TypeError}
  */
-function assertFunction (func, name) {
+export function assertFunction (func, name) {
   if (typeof func !== 'function') {
     if (!func) {
       throw new ReferenceError(`Unable to call \`${name}\`, which is undefined or falsey`);
@@ -367,7 +365,7 @@ function assertFunction (func, name) {
  * @param {Frame} frame
  * @param {string} name
  */
-function contextOrFrameLookup (context, frame, name) {
+export function contextOrFrameLookup (context, frame, name) {
   const val = frame.lookup(name);
   return (val !== undefined)
     ? val
@@ -381,14 +379,14 @@ function contextOrFrameLookup (context, frame, name) {
  * @param {number} colno
  * @returns {TemplateError}
  */
-function handleError (error, lineno, colno) {
+export function handleError (error, lineno, colno) {
   if (error.lineno) {
     return error;
   }
   return new lib.TemplateError(error, lineno, colno);
 }
 
-function asyncEach (arr, dimen, iter, cb) {
+export function asyncEach (arr, dimen, iter, cb) {
   if (Array.isArray(arr)) {
     const len = arr.length;
 
@@ -415,7 +413,7 @@ function asyncEach (arr, dimen, iter, cb) {
   }
 }
 
-function asyncAll (arr, dimen, func, cb) {
+export function asyncAll (arr, dimen, func, cb) {
   let finished = 0;
   let len;
   let outputArr;
@@ -471,7 +469,7 @@ function asyncAll (arr, dimen, func, cb) {
   }
 }
 
-function fromIterator (arr) {
+export function fromIterator (arr) {
   if (typeof arr !== 'object' || arr === null || Array.isArray(arr)) {
     return arr;
   }
@@ -481,7 +479,12 @@ function fromIterator (arr) {
   return arr;
 }
 
-module.exports = {
+export const inOperator = lib.inOperator;
+
+// Compiled templates call runtime functions through this object rather than
+// the (immutable) module namespace, so that `installJinjaCompat` can patch
+// functions like `memberLookup` and `contextOrFrameLookup`.
+export default {
   Frame,
   makeMacro,
   makeKeywordArgs,
@@ -499,7 +502,7 @@ module.exports = {
   markSafe,
   asyncEach,
   asyncAll,
-  inOperator: lib.inOperator,
+  inOperator,
   fromIterator
 };
 

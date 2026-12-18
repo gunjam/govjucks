@@ -1,14 +1,12 @@
-'use strict';
-
-const { format, inspect } = require('node:util');
-const lib = require('./lib');
-const striptags = require('./striptags.js');
-const r = require('./runtime');
-const { SPACES } = require('./constants.js');
+import { format, inspect } from 'node:util';
+import * as lib from './lib.js';
+import striptagsLib from './striptags.js';
+import * as r from './runtime.js';
+import { SPACES } from './constants.js';
 
 const hasOwnProperty = Object.prototype.hasOwnProperty;
 
-module.exports.format = format;
+export { format };
 
 /**
  * If value is nullish or false, return the default value, otherwise return the
@@ -26,7 +24,7 @@ function normalize (value, defaultValue) {
   return value;
 }
 
-module.exports.abs = Math.abs;
+export const abs = Math.abs;
 
 /**
  * Return a list of lists with the given number of items.
@@ -34,7 +32,7 @@ module.exports.abs = Math.abs;
  * @param {number} linecount
  * @param {any} fillWith
  */
-function batch (arr, linecount, fillWith) {
+export function batch (arr, linecount, fillWith) {
   const length = arr.length;
   const groups = Math.ceil(length / linecount);
   const res = new Array(groups);
@@ -60,26 +58,22 @@ function batch (arr, linecount, fillWith) {
   return res;
 }
 
-module.exports.batch = batch;
-
 /**
  * Make the first letter uppercase, the rest lower case.
  * @param {string} str
  */
-function capitalize (str) {
+export function capitalize (str) {
   str = normalize(str, '');
   const ret = str.toLowerCase();
   return r.copySafeness(str, ret.charAt(0).toUpperCase() + ret.slice(1));
 }
-
-module.exports.capitalize = capitalize;
 
 /**
  * Center the value in a field of a given width.
  * @param {string} str
  * @param {number} [width=80]
  */
-function center (str, width = 80) {
+export function center (str, width = 80) {
   str = normalize(str, '');
   if (str.length >= width) return str;
 
@@ -91,8 +85,6 @@ function center (str, width = 80) {
     pad + str + (space % 2 === 0 ? pad : pad + ' ')
   );
 }
-
-module.exports.center = center;
 
 /**
  * If `value` is strictly `undefined`, return `default`, otherwise `value`. If
@@ -112,7 +104,7 @@ function default_ (val, def, bool) {
 }
 
 // TODO: it is confusing to export something called 'default'
-module.exports['default'] = default_;
+export { default_ as default };
 
 /**
  * Sort a dict and yield (key, value) pairs.
@@ -121,7 +113,7 @@ module.exports['default'] = default_;
  * @param {'key'|'value'} [by='key']
  * @param {boolean} [reverse=false]
  */
-function dictsort (val, caseSensitive = false, by = 'key', reverse = false) {
+export function dictsort (val, caseSensitive = false, by = 'key', reverse = false) {
   if (!lib.isObject(val)) {
     throw new lib.TemplateError('dictsort filter: val must be an object');
   }
@@ -166,8 +158,6 @@ function dictsort (val, caseSensitive = false, by = 'key', reverse = false) {
   return array;
 }
 
-module.exports.dictsort = dictsort;
-
 /**
  * Call {@link https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify|`JSON.stringify`}
  * on an object and dump the result into the template. Useful for debugging:
@@ -175,11 +165,9 @@ module.exports.dictsort = dictsort;
  * @param {*} obj
  * @param {number} [spaces]
  */
-function dump (obj, spaces) {
+export function dump (obj, spaces) {
   return JSON.stringify(obj, null, spaces);
 }
-
-module.exports.dump = dump;
 
 /**
  * Convert the characters &, <, >, ‘, and ” in strings to HTML-safe sequences
@@ -188,7 +176,7 @@ module.exports.dump = dump;
  * @param {any} str
  * @returns {string|SafeString}
  */
-function escape (str) {
+export function escape (str) {
   if (r.SafeString.isSafeString(str)) {
     return str;
   }
@@ -198,15 +186,13 @@ function escape (str) {
   return new r.SafeString(lib.escape(str.toString()));
 }
 
-module.exports.escape = escape;
-
 /**
  * Mark the value as safe which means that in an environment with automatic
  * escaping enabled this variable will not be escaped.
  * @param {any} str
  * @returns {string|SafeString}
  */
-function safe (str) {
+export function safe (str) {
   if (r.SafeString.isSafeString(str)) {
     return str;
   }
@@ -216,30 +202,24 @@ function safe (str) {
   return new r.SafeString(str.toString());
 }
 
-module.exports.safe = safe;
-
 /**
  * Get the first item in an array or the first letter if it's a string.
  * @param {Array|string} arr
  */
-function first (arr) {
+export function first (arr) {
   return arr[0];
 }
-
-module.exports.first = first;
 
 /**
  * Enforce HTML escaping. This will probably double escape variables.
  * @param {any} str
  */
-function forceescape (str) {
+export function forceescape (str) {
   if (str === null || str === undefined) {
     return new r.SafeString('');
   }
   return new r.SafeString(lib.escape(str.toString()));
 }
-
-module.exports.forceescape = forceescape;
 
 /**
  * Group a sequence of objects by a common attribute.
@@ -247,11 +227,9 @@ module.exports.forceescape = forceescape;
  * @param {string} attr
  * @returns {object}
  */
-function groupby (arr, attr) {
+export function groupby (arr, attr) {
   return lib.groupBy(arr, attr, this.env.opts.throwOnUndefined);
 }
-
-module.exports.groupby = groupby;
 
 /**
  * Indent a string using spaces. Default behaviour is *not* to indent the first
@@ -262,7 +240,7 @@ module.exports.groupby = groupby;
  * @param {boolean} [blank=false]
  * @returns
  */
-function indent (str, width = 4, indentfirst = false, blank = false) {
+export function indent (str, width = 4, indentfirst = false, blank = false) {
   str = normalize(str, '');
   if (str.length === 0) return str;
 
@@ -279,8 +257,6 @@ function indent (str, width = 4, indentfirst = false, blank = false) {
   return r.copySafeness(str, res);
 }
 
-module.exports.indent = indent;
-
 /**
  * Return a string which is the concatenation of the strings in a sequence.
  * @param {Array<string|object>} arr
@@ -288,7 +264,7 @@ module.exports.indent = indent;
  * @param {string} [attr]
  * @returns
  */
-function join (arr, del, attr) {
+export function join (arr, del, attr) {
   del = del || '';
 
   if (attr) {
@@ -307,17 +283,13 @@ function join (arr, del, attr) {
   return str;
 }
 
-module.exports.join = join;
-
 /**
  * Get the last item in an array or the last letter if it's a string.
  * @param {Array|string} arr
  */
-function last (arr) {
+export function last (arr) {
   return arr[arr.length - 1];
 }
-
-module.exports.last = last;
 
 /**
  * Return the length of an array or string, or the number of keys in an object.
@@ -344,8 +316,7 @@ function lengthFilter (val) {
   return value.length;
 }
 
-module.exports.length = lengthFilter;
-module.exports.count = lengthFilter;
+export { lengthFilter as length, lengthFilter as count };
 /**
  * Convert the value into a list.
  * If it was a string the returned list will be a list of characters.
@@ -353,7 +324,7 @@ module.exports.count = lengthFilter;
  * @throws {TemplateError}
  * @returns {Array}
  */
-function list (val) {
+export function list (val) {
   if (lib.isString(val)) {
     return val.split('');
   }
@@ -373,18 +344,14 @@ function list (val) {
   throw new lib.TemplateError('list filter: type not iterable');
 }
 
-module.exports.list = list;
-
 /**
  * Convert string to all lower case.
  * @param {string} str
  */
-function lower (str) {
+export function lower (str) {
   str = normalize(str, '');
   return str.toLowerCase();
 }
-
-module.exports.lower = lower;
 
 const newLines = /\r\n|\n/g;
 
@@ -393,25 +360,21 @@ const newLines = /\r\n|\n/g;
  * @param {string} str
  * @returns {string|Safestring}
  */
-function nl2br (str) {
+export function nl2br (str) {
   if (str === null || str === undefined) {
     return '';
   }
   return r.copySafeness(str, str.replace(newLines, '<br>\n'));
 }
 
-module.exports.nl2br = nl2br;
-
 /**
  * Select a random value from an array.
  * (This will change everytime the page is refreshed).
  * @param {Array} arr
  */
-function random (arr) {
+export function random (arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
-
-module.exports.random = random;
 
 /**
  * Construct select or reject filter
@@ -448,7 +411,7 @@ function getSelectOrReject (expectedTestResult) {
   return filter;
 }
 
-module.exports.reject = getSelectOrReject(false);
+export const reject = getSelectOrReject(false);
 
 /**
  * Filter a sequence of objects by applying a test to the specified attribute
@@ -464,7 +427,7 @@ module.exports.reject = getSelectOrReject(false);
  * @param {any} secondArg
  * @returns {Array<object>}
  */
-module.exports.rejectattr = function rejectattr (arr, attr, testName, secondArg) {
+export function rejectattr (arr, attr, testName, secondArg) {
   const getter = lib.getAttrGetter(attr);
 
   if (!testName) {
@@ -473,9 +436,9 @@ module.exports.rejectattr = function rejectattr (arr, attr, testName, secondArg)
 
   const test = this.env.getTest(testName).bind(this);
   return arr.filter((item) => !test(getter(item), secondArg));
-};
+}
 
-module.exports.select = getSelectOrReject(true);
+export const select = getSelectOrReject(true);
 
 /**
  * Filter a sequence of objects by applying a test to the specified attribute
@@ -491,7 +454,7 @@ module.exports.select = getSelectOrReject(true);
  * @param {any} secondArg
  * @returns {Array<object>}
  */
-module.exports.selectattr = function selectattr (arr, attr, testName, secondArg) {
+export function selectattr (arr, attr, testName, secondArg) {
   const getter = lib.getAttrGetter(attr);
 
   if (!testName) {
@@ -500,7 +463,7 @@ module.exports.selectattr = function selectattr (arr, attr, testName, secondArg)
 
   const test = this.env.getTest(testName).bind(this);
   return arr.filter((item) => test(getter(item), secondArg));
-};
+}
 
 /**
  * Replace one item with another. The first item is the item to be
@@ -511,7 +474,7 @@ module.exports.selectattr = function selectattr (arr, attr, testName, secondArg)
  * @param {number} [maxCount=Infinity]
  * @returns {string|Safestring}
  */
-function replace (str, old, new_, maxCount) {
+export function replace (str, old, new_, maxCount) {
   if (old instanceof RegExp) {
     if (r.SafeString.isSafeString(str) &&
       typeof new_ === 'string' &&
@@ -594,14 +557,12 @@ function replace (str, old, new_, maxCount) {
   return r.copySafeness(originalStr, res);
 }
 
-module.exports.replace = replace;
-
 /**
  * Reverse a string.
  * @param {string|Array} val
  * @returns {string|Safestring|Array}
  */
-function reverse (val) {
+export function reverse (val) {
   const length = val.length;
 
   if (lib.isString(val)) {
@@ -621,8 +582,6 @@ function reverse (val) {
   return arr;
 }
 
-module.exports.reverse = reverse;
-
 /**
  * Round a number.
  * @param {number} val
@@ -630,7 +589,7 @@ module.exports.reverse = reverse;
  * @param {'ceil'|'floor'|'round'} [method='round']
  * @returns {number}
  */
-function round (val, precision, method) {
+export function round (val, precision, method) {
   precision = precision || 0;
   const factor = Math.pow(10, precision);
   let rounder;
@@ -646,8 +605,6 @@ function round (val, precision, method) {
   return rounder(val * factor) / factor;
 }
 
-module.exports.round = round;
-
 /**
  * Slice an iterator and return a list of lists containing those items.
  * @param {Array} arr
@@ -655,7 +612,7 @@ module.exports.round = round;
  * @param {any} [fillWith]
  * @returns {Array}
  */
-function slice (arr, slices, fillWith) {
+export function slice (arr, slices, fillWith) {
   const sliceLength = Math.floor(arr.length / slices);
   const extra = arr.length % slices;
   const res = new Array(slices);
@@ -683,8 +640,6 @@ function slice (arr, slices, fillWith) {
   return res;
 }
 
-module.exports.slice = slice;
-
 /**
  * Output the sum of items in the array.
  * @param {Array<number|object>} arr
@@ -692,7 +647,7 @@ module.exports.slice = slice;
  * @param {number} [start=0]
  * @returns {number}
  */
-function sum (arr, attr, start) {
+export function sum (arr, attr, start) {
   let sum = start ?? 0;
   if (attr) {
     const getter = lib.getAttrGetter(attr);
@@ -707,9 +662,7 @@ function sum (arr, attr, start) {
   return sum;
 }
 
-module.exports.sum = sum;
-
-module.exports.sort = r.makeMacro(
+export const sort = r.makeMacro(
   ['value', 'reverse', 'case_sensitive', 'attribute'],
   /**
    * Sort `arr` with JavaScript's `arr.sort` function. If `reverse` is true,
@@ -769,35 +722,28 @@ module.exports.sort = r.makeMacro(
  * @param {*} obj
  * @returns {string|SafeString}
  */
-function string (obj) {
+export function string (obj) {
   return r.copySafeness(obj, obj);
 }
 
-module.exports.string = string;
-
 /**
- * Analog of jinja's {@link http://jinja.pocoo.org/docs/templates/#striptags|striptags}.
- * If `preserve_linebreaks` is false (default), strips SGML/XML tags and
- * replaces adjacent whitespace with one space.  If `preserve_linebreaks` is
- * true, normalizes whitespace, trying to preserve original linebreaks.
+ * Strip HTML tags from a string input.
  * @param {string} input
  * @param {boolean} [preserveLinebreaks=false]
  * @returns {string|SafeString}
  */
-function striptagsFilter (input, preserveLinebreaks = false) {
+export function striptags (input, preserveLinebreaks = false) {
   input = normalize(input, '');
-  const res = striptags(input, preserveLinebreaks);
+  const res = striptagsLib(input, preserveLinebreaks);
   return r.copySafeness(input, res);
 }
-
-module.exports.striptags = striptagsFilter;
 
 /**
  * Make the first letter of the string uppercase.
  * @param {string} str
  * @returns {string|SafeString}
  */
-function title (str) {
+export function title (str) {
   str = normalize(str, '');
   const words = str.split(' ');
   const length = words.length;
@@ -813,15 +759,13 @@ function title (str) {
   return r.copySafeness(str, res);
 }
 
-module.exports.title = title;
-
 /**
  * Strip leading and trailing characters, by default whitespace.
  * @param {string} str input string
  * @param {string} [chars] chars to trim, if `undefined` will trim whitespace
  * @returns {string|SafeString}
  */
-function trim (str, chars) {
+export function trim (str, chars) {
   if (chars === undefined) {
     return r.copySafeness(str, str.trim());
   }
@@ -870,8 +814,6 @@ function trim (str, chars) {
   return r.copySafeness(str, str.slice(start, end + 1));
 }
 
-module.exports.trim = trim;
-
 /**
  * Return a truncated copy of the string. The length is specified with the first
  * parameter which defaults to 255. The length is inclusive of the ellipsis
@@ -892,7 +834,7 @@ module.exports.trim = trim;
  * @param {number} [leeway=5]
  * @returns {string|SafeString}
  */
-function truncate (input, length = 255, killwords = false, end = '...', leeway = 5) {
+export function truncate (input, length = 255, killwords = false, end = '...', leeway = 5) {
   let res = normalize(input, '');
   if (res.length <= length + leeway) {
     return input;
@@ -911,18 +853,14 @@ function truncate (input, length = 255, killwords = false, end = '...', leeway =
   return r.copySafeness(input, res);
 }
 
-module.exports.truncate = truncate;
-
 /**
  * Convert the string to upper case.
  * @param {string} str
  */
-function upper (str) {
+export function upper (str) {
   str = normalize(str, '');
   return str.toUpperCase();
 }
-
-module.exports.upper = upper;
 
 /**
  * Escape strings for use in URLs, using UTF-8 encoding.
@@ -930,7 +868,7 @@ module.exports.upper = upper;
  * @param {any} obj
  * @returns {string}
  */
-function urlencode (obj) {
+export function urlencode (obj) {
   const enc = encodeURIComponent;
   if (lib.isString(obj)) {
     return enc(obj);
@@ -947,8 +885,6 @@ function urlencode (obj) {
   }
   return str;
 }
-
-module.exports.urlencode = urlencode;
 
 // For the jinja regexp, see
 // https://github.com/mitsuhiko/jinja2/blob/f15b814dcba6aa12bc74d1f7d0c881d55f7126be/jinja2/utils.py#L20-L23
@@ -968,7 +904,7 @@ const splitRe = /(\s+)/;
  * @param {boolean} [nofollow=false]
  * @returns {string}
  */
-function urlize (str, length, nofollow) {
+export function urlize (str, length, nofollow) {
   if (Number.isNaN(length)) {
     length = Number.Infinity;
   }
@@ -1023,19 +959,15 @@ function urlize (str, length, nofollow) {
   return urlized;
 }
 
-module.exports.urlize = urlize;
-
 /**
  * Count and output the number of words in a string.
  * @param {string} str
  */
-function wordcount (str) {
+export function wordcount (str) {
   str = normalize(str, '');
   const words = (str) ? str.match(/\w+/g) : null;
   return (words) ? words.length : null;
 }
-
-module.exports.wordcount = wordcount;
 
 /**
  * Convert a value into a floating point number. If the conversion fails 0.0 is
@@ -1044,14 +976,12 @@ module.exports.wordcount = wordcount;
  * @param {string} val
  * @param {any} def
  */
-function float (val, def) {
+export function float (val, def) {
   const res = parseFloat(val);
   return (Number.isNaN(res)) ? def : res;
 }
 
-module.exports.float = float;
-
-const intFilter = r.makeMacro(
+export const int = r.makeMacro(
   ['value', 'default', 'base'],
   /**
    * Convert the value into an integer.
@@ -1068,9 +998,7 @@ const intFilter = r.makeMacro(
   }
 );
 
-module.exports.int = intFilter;
-
-module.exports.map = function map (...args) {
+export function map (...args) {
   const kwargs = args[args.length - 1];
 
   if (r.isKeywordArgs(kwargs)) {
@@ -1108,7 +1036,7 @@ module.exports.map = function map (...args) {
   }
 
   return arr;
-};
+}
 
 /**
  * Format a file size into a human readable format. Uses a decimal format by
@@ -1116,7 +1044,7 @@ module.exports.map = function map (...args) {
  * @param {number} value
  * @param {boolean} [binary=false]
  */
-function filesizeformat (value, binary = false) {
+export function filesizeformat (value, binary = false) {
   let size = Math.abs(value);
   let thresh;
   let units;
@@ -1143,8 +1071,6 @@ function filesizeformat (value, binary = false) {
   return `${size.toFixed(1)} ${units[unitIndex]}`;
 }
 
-module.exports.filesizeformat = filesizeformat;
-
 const invalidKey = /[ />=]/;
 
 /**
@@ -1154,7 +1080,7 @@ const invalidKey = /[ />=]/;
  * @throws {lib.TemplateError}
  * @returns {string}
  */
-function xmlattr (obj, autospace = true) {
+export function xmlattr (obj, autospace = true) {
   let attrs = autospace ? ' ' : '';
   let first = true;
 
@@ -1179,8 +1105,6 @@ function xmlattr (obj, autospace = true) {
 
   return new r.SafeString(attrs);
 }
-
-module.exports.xmlattr = xmlattr;
 
 /** @param {boolean} check */
 function minMax (check) {
@@ -1232,7 +1156,7 @@ function minMax (check) {
  * @param {boolean} [caseSensitive=false]
  * @param {string} [attribute]
  */
-const min = minMax(true);
+export const min = minMax(true);
 
 /**
  * Get the largest item in a list of strings or numbers. For strings the
@@ -1245,10 +1169,7 @@ const min = minMax(true);
  * @param {boolean} [caseSensitive=false]
  * @param {string} [attribute]
  */
-const max = minMax(false);
-
-module.exports.min = min;
-module.exports.max = max;
+export const max = minMax(false);
 
 /**
  * Stringfy an input value using `JSON.stringify()` and escape it for use
@@ -1258,7 +1179,7 @@ module.exports.max = max;
  * @param {number} [indent=0] Number of spaces to indent the JSON string.
  * @returns {string} Escaped JSON string.
  */
-function tojson (value, indent = 0) {
+export function tojson (value, indent = 0) {
   if (value === undefined) {
     return '';
   }
@@ -1267,15 +1188,13 @@ function tojson (value, indent = 0) {
   return new r.SafeString(lib.escapeJSON(JSON.stringify(value, null, spaces)));
 }
 
-module.exports.tojson = tojson;
-
 /**
  * Return a new array containing only unique values from the input array.
  * @param {Array} array
  * @param {boolean} [caseSensitive=false]
  * @param {string} [attribute]
 */
-const unique = r.makeMacro(
+export const unique = r.makeMacro(
   ['value', 'case_sensitive', 'attribute'],
   /**
    * @param {Array} array
@@ -1304,8 +1223,6 @@ const unique = r.makeMacro(
   }
 );
 
-module.exports.unique = unique;
-
 /**
  * Pretty print a variable. Useful for debugging. Wraps node:util inspect.
  * @param {any} val Value to inspect
@@ -1315,7 +1232,7 @@ module.exports.unique = unique;
  * @param {number} [breakLength=80]
  * @param {number | boolean} [compact=3]
  */
-module.exports.pprint = r.makeMacro(
+export const pprint = r.makeMacro(
   ['val', 'depth', 'max_array_length', 'max_string_length', 'break_length', 'compact'],
   function pprint (val, depth = 2, maxArrayLength = 100, maxStringLength = 10_000, breakLength = 80, compact = 3) {
     return inspect(val, {
@@ -1329,7 +1246,6 @@ module.exports.pprint = r.makeMacro(
 );
 
 // Aliases
-module.exports.d = module.exports.default;
-module.exports.e = module.exports.escape;
+export { default_ as d, escape as e };
 
 /** @typedef {import("./lib.js").TemplateError} TemplateError */

@@ -7,7 +7,7 @@
     "fastfall": "^1.5.1",
     "is-plain-obj": "^4.1.0"
   },
-  "type": "commonjs",
+  "type": "module",
   "devDependencies": {
     "c8": "^12.0.0",
     "connect": "^3.7.0",
@@ -20,7 +20,7 @@
     "nunjucks": "^3.2.4"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.19.0"
   },
   "scripts": {
     "codecov": "codecov",

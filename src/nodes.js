@@ -1,5 +1,3 @@
-'use strict';
-
 function traverseAndCheck (obj, type, results) {
   if (obj instanceof type) {
     results.push(obj);
@@ -10,7 +8,7 @@ function traverseAndCheck (obj, type, results) {
   }
 }
 
-class Node {
+export class Node {
   constructor (lineno, colno) {
     this.lineno = lineno;
     this.colno = colno;
@@ -51,14 +49,14 @@ class Node {
 }
 
 // Abstract nodes
-class Value extends Node {
+export class Value extends Node {
   get fields () {
     return ['value'];
   }
 }
 
 // Concrete nodes
-class NodeList extends Node {
+export class NodeList extends Node {
   constructor (lineno, colno, nodes) {
     super(lineno, colno, nodes ?? []);
   }
@@ -78,25 +76,25 @@ class NodeList extends Node {
   }
 }
 
-class Root extends NodeList { }
-class Literal extends Value { }
-class Symbol extends Value { }
-class Group extends NodeList { }
+export class Root extends NodeList { }
+export class Literal extends Value { }
+export class Symbol extends Value { }
+export class Group extends NodeList { }
 class ArrayNode extends NodeList { get typename () { return 'Array'; } }
-class Pair extends Node { get fields () { return ['key', 'value']; } }
-class Dict extends NodeList { }
-class LookupVal extends Node { get fields () { return ['target', 'val']; } }
-class If extends Node { get fields () { return ['cond', 'body', 'else_']; } }
-class IfAsync extends If { }
-class InlineIf extends Node { get fields () { return ['cond', 'body', 'else_']; } }
-class For extends Node { get fields () { return ['arr', 'name', 'body', 'else_']; } }
-class AsyncEach extends For { }
-class AsyncAll extends For { }
-class Macro extends Node { get fields () { return ['name', 'args', 'body']; } }
-class Caller extends Macro { }
-class Import extends Node { get fields () { return ['template', 'target', 'withContext']; } }
+export class Pair extends Node { get fields () { return ['key', 'value']; } }
+export class Dict extends NodeList { }
+export class LookupVal extends Node { get fields () { return ['target', 'val']; } }
+export class If extends Node { get fields () { return ['cond', 'body', 'else_']; } }
+export class IfAsync extends If { }
+export class InlineIf extends Node { get fields () { return ['cond', 'body', 'else_']; } }
+export class For extends Node { get fields () { return ['arr', 'name', 'body', 'else_']; } }
+export class AsyncEach extends For { }
+export class AsyncAll extends For { }
+export class Macro extends Node { get fields () { return ['name', 'args', 'body']; } }
+export class Caller extends Macro { }
+export class Import extends Node { get fields () { return ['template', 'target', 'withContext']; } }
 
-class FromImport extends Node {
+export class FromImport extends Node {
   get typename () { return 'FromImport'; }
   get fields () { return ['template', 'names', 'withContext']; }
 
@@ -105,41 +103,41 @@ class FromImport extends Node {
   }
 }
 
-class FunCall extends Node { get fields () { return ['name', 'args']; } }
-class Filter extends FunCall { }
-class FilterAsync extends Filter { get fields () { return ['name', 'args', 'symbol']; } }
-class KeywordArgs extends Dict { }
-class Block extends Node { get fields () { return ['name', 'body']; } }
-class Super extends Node { get fields () { return ['blockName', 'symbol']; } }
+export class FunCall extends Node { get fields () { return ['name', 'args']; } }
+export class Filter extends FunCall { }
+export class FilterAsync extends Filter { get fields () { return ['name', 'args', 'symbol']; } }
+export class KeywordArgs extends Dict { }
+export class Block extends Node { get fields () { return ['name', 'body']; } }
+export class Super extends Node { get fields () { return ['blockName', 'symbol']; } }
 class TemplateRef extends Node { get fields () { return ['template']; } }
-class Extends extends TemplateRef { }
-class Include extends Node { get fields () { return ['template', 'ignoreMissing']; } }
-class Set extends Node { get fields () { return ['targets', 'value']; } }
-class Switch extends Node { get fields () { return ['expr', 'cases', 'default']; } }
-class Case extends Node { get fields () { return ['cond', 'body']; } }
-class Output extends NodeList { }
-class Capture extends Node { get fields () { return ['body']; } }
-class TemplateData extends Literal { }
+export class Extends extends TemplateRef { }
+export class Include extends Node { get fields () { return ['template', 'ignoreMissing']; } }
+export class Set extends Node { get fields () { return ['targets', 'value']; } }
+export class Switch extends Node { get fields () { return ['expr', 'cases', 'default']; } }
+export class Case extends Node { get fields () { return ['cond', 'body']; } }
+export class Output extends NodeList { }
+export class Capture extends Node { get fields () { return ['body']; } }
+export class TemplateData extends Literal { }
 class UnaryOp extends Node { get fields () { return ['target']; } }
-class BinOp extends Node { get fields () { return ['left', 'right']; } }
-class In extends BinOp { }
-class Is extends BinOp { }
-class Or extends BinOp { }
-class And extends BinOp { }
-class Not extends UnaryOp { }
-class Add extends BinOp { }
-class Concat extends BinOp { }
-class Sub extends BinOp { }
-class Mul extends BinOp { }
-class Div extends BinOp { }
-class FloorDiv extends BinOp { }
-class Mod extends BinOp { }
-class Pow extends BinOp { }
-class Neg extends UnaryOp { }
-class Pos extends UnaryOp { }
-class Compare extends Node { get fields () { return ['expr', 'ops']; } }
-class CompareOperand extends Node { get fields () { return ['expr', 'type']; } }
-class CallExtension extends Node {
+export class BinOp extends Node { get fields () { return ['left', 'right']; } }
+export class In extends BinOp { }
+export class Is extends BinOp { }
+export class Or extends BinOp { }
+export class And extends BinOp { }
+export class Not extends UnaryOp { }
+export class Add extends BinOp { }
+export class Concat extends BinOp { }
+export class Sub extends BinOp { }
+export class Mul extends BinOp { }
+export class Div extends BinOp { }
+export class FloorDiv extends BinOp { }
+export class Mod extends BinOp { }
+export class Pow extends BinOp { }
+export class Neg extends UnaryOp { }
+export class Pos extends UnaryOp { }
+export class Compare extends Node { get fields () { return ['expr', 'ops']; } }
+export class CompareOperand extends Node { get fields () { return ['expr', 'type']; } }
+export class CallExtension extends Node {
   constructor (ext, prop, args, contentArgs) {
     super();
 
@@ -152,7 +150,7 @@ class CallExtension extends Node {
 
   get fields () { return ['extName', 'prop', 'args', 'contentArgs']; }
 }
-class CallExtensionAsync extends CallExtension { }
+export class CallExtensionAsync extends CallExtension { }
 
 // This is hacky, but this is just a debugging function anyway
 function print (str, indent, inline) {
@@ -170,7 +168,7 @@ function print (str, indent, inline) {
 }
 
 // Print the AST in a nicely formatted tree format for debuggin
-function printNodes (node, indent) {
+export function printNodes (node, indent) {
   indent = indent || 0;
 
   print(node.typename + ': ', indent);
@@ -218,63 +216,4 @@ function printNodes (node, indent) {
   }
 }
 
-module.exports = {
-  Node,
-  Root,
-  NodeList,
-  Value,
-  Literal,
-  Symbol,
-  Group,
-  Array: ArrayNode,
-  Pair,
-  Dict,
-  Output,
-  Capture,
-  TemplateData,
-  If,
-  IfAsync,
-  InlineIf,
-  For,
-  AsyncEach,
-  AsyncAll,
-  Macro,
-  Caller,
-  Import,
-  FromImport,
-  FunCall,
-  Filter,
-  FilterAsync,
-  KeywordArgs,
-  Block,
-  Super,
-  Extends,
-  Include,
-  Set,
-  Switch,
-  Case,
-  LookupVal,
-  BinOp,
-  In,
-  Is,
-  Or,
-  And,
-  Not,
-  Add,
-  Concat,
-  Sub,
-  Mul,
-  Div,
-  FloorDiv,
-  Mod,
-  Pow,
-  Neg,
-  Pos,
-  Compare,
-  CompareOperand,
-
-  CallExtension,
-  CallExtensionAsync,
-
-  printNodes
-};
+export { ArrayNode as Array };
