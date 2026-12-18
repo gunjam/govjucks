@@ -926,6 +926,102 @@ describe('filter', () => {
     finish(done);
   });
 
+  it('pprint', (t, done) => {
+    const obj = {};
+    obj.a = [obj];
+    obj.b = {};
+    obj.b.inner = obj.b;
+    obj.b.obj = obj;
+
+    // Node example
+    equal('{{ val | pprint | safe }}', {
+      val: obj
+    }, `<ref *1> {
+  a: [ [Circular *1] ],
+  b: <ref *2> { inner: [Circular *2], obj: [Circular *1] }
+}`);
+
+    // Depth
+    const deep = { a: { b: { c: [[1, 2], [3, 4]] } } };
+    equal('{{ val | pprint }}', { val: deep }, '{ a: { b: { c: [Array] } } }');
+    equal('{{ val | pprint(depth=4) }}', { val: deep }, `\
+{
+  a: {
+    b: { c: [ [ 1, 2 ], [ 3, 4 ] ] }
+  }
+}`);
+
+    // Max array length
+    const arr = Array.from({ length: 200 }).fill(1);
+    equal('{{ val | pprint }}', { val: arr }, `\
+[
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1,
+  ... 100 more items
+]`);
+    equal('{{ val | pprint(max_array_length=105) }}', { val: arr }, `\
+[
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1,
+  ... 95 more items
+]`);
+
+    // Max string length
+    equal('{{ val | pprint | safe }}',
+      { val: 'a'.repeat(20_000) },
+      `'${'a'.repeat(10_000)}'... 10000 more characters`
+    );
+    equal('{{ val | pprint(max_string_length=10) | safe }}',
+      { val: 'a'.repeat(200) },
+      "'aaaaaaaaaa'... 190 more characters"
+    );
+
+    // Break length
+    equal('{{ val | pprint(break_length=30) }}', { val: arr }, `\
+[
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  ... 100 more items
+]`);
+
+    // Compact
+    equal('{{ val | pprint(compact=false) | safe }}', {
+      val: obj
+    }, `<ref *1> {
+  a: [
+    [Circular *1]
+  ],
+  b: <ref *2> {
+    inner: [Circular *2],
+    obj: [Circular *1]
+  }
+}`);
+
+    finish(done);
+  });
+
   it('random', (t, done) => {
     let i;
     for (i = 0; i < 100; i++) {

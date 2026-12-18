@@ -1703,6 +1703,45 @@ Replace new lines with `<br />` HTML elements:
 foo<br />\nbar
 ```
 
+## pprint
+
+Pretty print a value, useful for debugging. Wraps Node.js's inspect util.
+
+The filter supports 5 of inspect's options which can be passed as parameters in
+the following order:
+
+```jinja
+{{ val | pprint(depth, max_array_length, max_string_length, break_length, compact) }}
+```
+
+Or set using keyword arguments:
+
+```jinja
+{{ val | pprint(depth=10, compact=false) }}
+```
+
+**Input**
+
+```jinja
+{% set obj = { a: { b: { c: [[1, 2], [3, 4]] } } } %}
+{{ obj | pprint }}
+{{ obj | pprint(depth=4) }}
+```
+
+**Output**
+
+```
+{ a: { b: { c: [Array] } } }
+{
+  a: {
+    b: { c: [ [ 1, 2 ], [ 3, 4 ] ] }
+  }
+}
+```
+
+For more information about inspect, see the
+[Node.js inspect documentation](https://nodejs.org/docs/latest/api/util.html#utilinspectobject-options).
+
 ### random
 
 Select a random value from an array.
