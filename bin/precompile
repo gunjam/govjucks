@@ -80,7 +80,7 @@ if (values.filters) {
 }
 
 if (values.wrapper) {
-  values.wrapper = require('govjucks-' + opts.wrapper).wrapper;
+  values.wrapper = require('govjucks-' + values.wrapper).wrapper;
 }
 
 console.log(precompile(positionals[0], {
