@@ -1,9 +1,7 @@
-'use strict';
-
-const assert = require('node:assert/strict');
-const { describe, it } = require('node:test');
-const { equal, render } = require('./util');
-const NullObject = require('../src/null-object');
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { equal, render } from './util.js';
+import NullObject from '../src/null-object.js';
 
 describe('tests', () => {
   it('boolean should detect booleans', () => {

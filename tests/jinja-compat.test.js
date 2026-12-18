@@ -1,7 +1,5 @@
-'use strict';
-
-const { describe, it } = require('node:test');
-const { jinjaEqual: equal, finish } = require('./util');
+import { describe, it } from 'node:test';
+import { jinjaEqual as equal, finish } from './util.js';
 
 describe('jinja-compat', () => {
   const arr = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];

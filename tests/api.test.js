@@ -1,11 +1,9 @@
-'use strict';
-
-const assert = require('node:assert/strict');
-const path = require('node:path');
-const { describe, it } = require('node:test');
-const util = require('./util');
-const Environment = require('../src/environment').Environment;
-const Loader = require('../src/node-loaders').FileSystemLoader;
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { describe, it } from 'node:test';
+import * as util from './util.js';
+import { Environment } from '../src/environment.js';
+import { FileSystemLoader as Loader } from '../src/node-loaders.js';
 const templatesPath = 'tests/templates';
 
 describe('api', () => {

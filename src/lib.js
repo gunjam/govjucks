@@ -1,6 +1,4 @@
-'use strict';
-
-const NullObject = require('./null-object.js');
+import NullObject from './null-object.js';
 
 const ObjProto = Object.prototype;
 const escapeRegExp = /["&'<>\\]/g;
@@ -10,7 +8,7 @@ const escapeRegExp = /["&'<>\\]/g;
  * @param {string} string
  * @returns {string} escaped string
  */
-const escapeFunction = (string) => {
+export const escape = (string) => {
   let escaped = '';
   let start = 0;
 
@@ -56,15 +54,13 @@ const escapeFunction = (string) => {
   return escaped + string.slice(start);
 };
 
-module.exports.escape = escapeFunction;
-
 const JSONescapeRegExp = /[&'<>]/g;
 /**
  * Escapes stringfied JSON so it cane safely rendered within a `<script>` tag
  * @param {string} string
  * @returns {string} escaped string
  */
-const escapeJSON = (string) => {
+export const escapeJSON = (string) => {
   let escaped = '';
   let start = 0;
 
@@ -100,9 +96,7 @@ const escapeJSON = (string) => {
   return escaped + string.slice(start);
 };
 
-module.exports.escapeJSON = escapeJSON;
-
-function _prettifyError (path, withInternals, err) {
+export function _prettifyError (path, withInternals, err) {
   if (!err.Update) {
     // not one of ours, cast it
     err = new TemplateError(err);
@@ -119,8 +113,6 @@ function _prettifyError (path, withInternals, err) {
   return err;
 }
 
-module.exports._prettifyError = _prettifyError;
-
 /**
  * Error to throw in templates, tracking line and column numbers for debugging.
  * @param {string|Error} message
@@ -128,7 +120,7 @@ module.exports._prettifyError = _prettifyError;
  * @param {number} colno
  * @returns {TemplateError}
  */
-function TemplateError (message, lineno, colno) {
+export function TemplateError (message, lineno, colno) {
   let err;
   let cause;
 
@@ -209,36 +201,31 @@ function TemplateError (message, lineno, colno) {
 }
 
 Object.setPrototypeOf(TemplateError.prototype, Error.prototype);
-module.exports.TemplateError = TemplateError;
 
 /**
  * Returns true if input is a function
  * @param {any} obj
  * @returns {boolean}
  */
-function isFunction (obj) {
+export function isFunction (obj) {
   return typeof obj === 'function';
 }
-
-module.exports.isFunction = isFunction;
 
 /**
  * Returns true if input is a string
  * @param {any} obj
  * @returns {boolean}
  */
-function isString (obj) {
+export function isString (obj) {
   return typeof obj === 'string';
 }
-
-module.exports.isString = isString;
 
 /**
  * Returns true if input is an object literal
  * @param {any} obj
  * @returns {boolean}
  */
-function isObject (obj) {
+export function isObject (obj) {
   if (typeof obj !== 'object' || obj === null) {
     return false;
   }
@@ -246,13 +233,11 @@ function isObject (obj) {
   return ObjProto.toString.call(obj) === '[object Object]';
 }
 
-module.exports.isObject = isObject;
-
 /**
  * @param {string}   attribute      Attribute value. Dots allowed.
  * @returns {function(Object): *}
  */
-function getAttrGetter (attribute) {
+export function getAttrGetter (attribute) {
   if (typeof attribute !== 'string' || attribute.indexOf('.') === -1) {
     return (obj) => obj[attribute];
   }
@@ -272,9 +257,7 @@ function getAttrGetter (attribute) {
   };
 }
 
-module.exports.getAttrGetter = getAttrGetter;
-
-function groupBy (obj, val, throwOnUndefined) {
+export function groupBy (obj, val, throwOnUndefined) {
   const result = new NullObject();
   const iterator = isFunction(val) ? val : getAttrGetter(val);
   for (let i = 0, len = obj.length; i < len; i++) {
@@ -289,36 +272,30 @@ function groupBy (obj, val, throwOnUndefined) {
   return result;
 }
 
-module.exports.groupBy = groupBy;
-
 /**
  * Convert input iterable to an array, returns an empty array if input is not
  * iterable.
  * @param {any} obj
  * @returns {Array}
  */
-function toArray (obj) {
+export function toArray (obj) {
   if (obj?.[Symbol.iterator]) {
     return [...obj];
   }
   return [];
 }
 
-module.exports.toArray = toArray;
-
 /**
  * Return a new array with input values removed from it.
  * @param {Array} array
  * @returns {Array}
  */
-function without (array, ...remove) {
+export function without (array, ...remove) {
   if (!array) {
     return [];
   }
   return array.filter((item) => remove.indexOf(item) === -1);
 }
-
-module.exports.without = without;
 
 /**
  * Returns a String value that is made from count copies appended together. If
@@ -327,11 +304,9 @@ module.exports.without = without;
  * @param {number} length
  * @returns {string}
  */
-function repeat (char, length) {
+export function repeat (char, length) {
   return char.repeat(length);
 }
-
-module.exports.repeat = repeat;
 
 /**
  * Calls a function for each element in an array, using the context as its `this`.
@@ -339,7 +314,7 @@ module.exports.repeat = repeat;
  * @param {function} func
  * @param {Context} context
  */
-function each (obj, func, context) {
+export function each (obj, func, context) {
   if (obj === null || obj === undefined) {
     return;
   }
@@ -350,15 +325,13 @@ function each (obj, func, context) {
   }
 }
 
-module.exports.each = each;
-
 /**
  * Calls a defined callback function on each element of an array, and returns an
  * array that contains the results.
  * @param {Array} obj
  * @param {function} func
  */
-function map (obj, func) {
+export function map (obj, func) {
   const length = obj?.length;
   if (length === undefined) {
     return [];
@@ -372,15 +345,13 @@ function map (obj, func) {
   return results;
 }
 
-module.exports.map = map;
-
 /**
  * Asyncronously iterates over an array, calling a function for each element.
  * @param {Array} arr
  * @param {function} iter
  * @param {function} cb
  */
-function asyncIter (arr, iter, cb) {
+export function asyncIter (arr, iter, cb) {
   let i = -1;
 
   function next () {
@@ -396,15 +367,13 @@ function asyncIter (arr, iter, cb) {
   next();
 }
 
-module.exports.asyncIter = asyncIter;
-
 /**
  * Asyncronously iterates over an object, calling a function for each element.
  * @param {object} arr
  * @param {function} iter
  * @param {function} cb
  */
-function asyncFor (obj, iter, cb) {
+export function asyncFor (obj, iter, cb) {
   const keys = Object.keys(obj ?? {});
   const len = keys.length;
   let i = -1;
@@ -423,8 +392,6 @@ function asyncFor (obj, iter, cb) {
   next();
 }
 
-module.exports.asyncFor = asyncFor;
-
 /**
  * Returns the index of the first occurrence of a value in an array, or -1 if it
  * is not present.
@@ -433,11 +400,9 @@ module.exports.asyncFor = asyncFor;
  * @param {number} fromIndex
  * @returns {number} index
  */
-function indexOf (arr, searchElement, fromIndex) {
+export function indexOf (arr, searchElement, fromIndex) {
   return Array.prototype.indexOf.call(arr ?? [], searchElement, fromIndex);
 }
-
-module.exports.indexOf = indexOf;
 
 /**
  * Add right object's properties to the left object
@@ -445,12 +410,12 @@ module.exports.indexOf = indexOf;
  * @param {object} obj2
  * @returns {object}
  */
-function extend (obj1, obj2) {
+export function extend (obj1, obj2) {
   obj1 ??= new NullObject();
   return Object.assign(obj1, obj2);
 }
 
-module.exports._assign = module.exports.extend = extend;
+export { extend as _assign };
 
 /**
  * Return true if key is a property of value.
@@ -458,7 +423,7 @@ module.exports._assign = module.exports.extend = extend;
  * @param {any} val
  * @returns {boolean}
  */
-function inOperator (key, val) {
+export function inOperator (key, val) {
   if (Array.isArray(val) || isString(val)) {
     return val.indexOf(key) !== -1;
   }
@@ -474,7 +439,5 @@ function inOperator (key, val) {
   throw new Error('Cannot use "in" operator to search for "' +
     key + '" in unexpected types.');
 }
-
-module.exports.inOperator = inOperator;
 
 /** @typedef {import("./environment.js").Context} Context */

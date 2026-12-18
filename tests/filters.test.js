@@ -1,12 +1,10 @@
-'use strict';
-
-const assert = require('node:assert/strict');
-const { describe, it } = require('node:test');
-const { format } = require('node:util');
-const { equal, finish, render } = require('./util');
-const filters = require('../src/filters');
-const lib = require('../src/lib');
-const r = require('../src/runtime');
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { format } from 'node:util';
+import { equal, finish, render } from './util.js';
+import * as filters from '../src/filters.js';
+import * as lib from '../src/lib.js';
+import * as r from '../src/runtime.js';
 
 describe('filter', () => {
   it('abs', (t, done) => {

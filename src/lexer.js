@@ -1,6 +1,4 @@
-'use strict';
-
-const lib = require('./lib');
+import * as lib from './lib.js';
 
 const whitespaceChars = ' \n\t\r\u00A0';
 const delimChars = '()[]{}%*-+~/#,:|.<>=!';
@@ -13,32 +11,32 @@ const VARIABLE_END = '}}';
 const COMMENT_START = '{#';
 const COMMENT_END = '#}';
 
-const TOKEN_STRING = 'string';
-const TOKEN_WHITESPACE = 'whitespace';
-const TOKEN_DATA = 'data';
-const TOKEN_BLOCK_START = 'block-start';
-const TOKEN_BLOCK_END = 'block-end';
-const TOKEN_VARIABLE_START = 'variable-start';
-const TOKEN_VARIABLE_END = 'variable-end';
-const TOKEN_COMMENT = 'comment';
-const TOKEN_LEFT_PAREN = 'left-paren';
-const TOKEN_RIGHT_PAREN = 'right-paren';
-const TOKEN_LEFT_BRACKET = 'left-bracket';
-const TOKEN_RIGHT_BRACKET = 'right-bracket';
-const TOKEN_LEFT_CURLY = 'left-curly';
-const TOKEN_RIGHT_CURLY = 'right-curly';
-const TOKEN_OPERATOR = 'operator';
-const TOKEN_COMMA = 'comma';
-const TOKEN_COLON = 'colon';
-const TOKEN_TILDE = 'tilde';
-const TOKEN_PIPE = 'pipe';
-const TOKEN_INT = 'int';
-const TOKEN_FLOAT = 'float';
-const TOKEN_BOOLEAN = 'boolean';
-const TOKEN_NONE = 'none';
-const TOKEN_SYMBOL = 'symbol';
-const TOKEN_SPECIAL = 'special';
-const TOKEN_REGEX = 'regex';
+export const TOKEN_STRING = 'string';
+export const TOKEN_WHITESPACE = 'whitespace';
+export const TOKEN_DATA = 'data';
+export const TOKEN_BLOCK_START = 'block-start';
+export const TOKEN_BLOCK_END = 'block-end';
+export const TOKEN_VARIABLE_START = 'variable-start';
+export const TOKEN_VARIABLE_END = 'variable-end';
+export const TOKEN_COMMENT = 'comment';
+export const TOKEN_LEFT_PAREN = 'left-paren';
+export const TOKEN_RIGHT_PAREN = 'right-paren';
+export const TOKEN_LEFT_BRACKET = 'left-bracket';
+export const TOKEN_RIGHT_BRACKET = 'right-bracket';
+export const TOKEN_LEFT_CURLY = 'left-curly';
+export const TOKEN_RIGHT_CURLY = 'right-curly';
+export const TOKEN_OPERATOR = 'operator';
+export const TOKEN_COMMA = 'comma';
+export const TOKEN_COLON = 'colon';
+export const TOKEN_TILDE = 'tilde';
+export const TOKEN_PIPE = 'pipe';
+export const TOKEN_INT = 'int';
+export const TOKEN_FLOAT = 'float';
+export const TOKEN_BOOLEAN = 'boolean';
+export const TOKEN_NONE = 'none';
+export const TOKEN_SYMBOL = 'symbol';
+export const TOKEN_SPECIAL = 'special';
+export const TOKEN_REGEX = 'regex';
 
 function token (type, value, lineno, colno) {
   return {
@@ -507,35 +505,6 @@ class Tokenizer {
   }
 }
 
-module.exports = {
-  lex (src, opts) {
-    return new Tokenizer(src, opts);
-  },
-
-  TOKEN_STRING,
-  TOKEN_WHITESPACE,
-  TOKEN_DATA,
-  TOKEN_BLOCK_START,
-  TOKEN_BLOCK_END,
-  TOKEN_VARIABLE_START,
-  TOKEN_VARIABLE_END,
-  TOKEN_COMMENT,
-  TOKEN_LEFT_PAREN,
-  TOKEN_RIGHT_PAREN,
-  TOKEN_LEFT_BRACKET,
-  TOKEN_RIGHT_BRACKET,
-  TOKEN_LEFT_CURLY,
-  TOKEN_RIGHT_CURLY,
-  TOKEN_OPERATOR,
-  TOKEN_COMMA,
-  TOKEN_COLON,
-  TOKEN_TILDE,
-  TOKEN_PIPE,
-  TOKEN_INT,
-  TOKEN_FLOAT,
-  TOKEN_BOOLEAN,
-  TOKEN_NONE,
-  TOKEN_SYMBOL,
-  TOKEN_SPECIAL,
-  TOKEN_REGEX
-};
+export function lex (src, opts) {
+  return new Tokenizer(src, opts);
+}

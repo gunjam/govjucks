@@ -1,35 +1,61 @@
-'use strict';
+import * as lib from './src/lib.js';
+import { Environment, Template } from './src/environment.js';
+import Loader from './src/loader.js';
+import * as loaders from './src/loaders.js';
+import { precompile, precompileString } from './src/precompile.js';
+import * as compiler from './src/compiler.js';
+import * as parser from './src/parser.js';
+import * as lexer from './src/lexer.js';
+import runtime from './src/runtime.js';
+import * as nodes from './src/nodes.js';
+import installJinjaCompat from './src/jinja-compat.js';
+import NullObject from './src/null-object.js';
 
-const lib = require('./src/lib');
-const { Environment, Template } = require('./src/environment');
-const Loader = require('./src/loader');
-const loaders = require('./src/loaders');
-const precompile = require('./src/precompile');
-const compiler = require('./src/compiler');
-const parser = require('./src/parser');
-const lexer = require('./src/lexer');
-const runtime = require('./src/runtime');
-const nodes = require('./src/nodes');
-const installJinjaCompat = require('./src/jinja-compat');
-const NullObject = require('./src/null-object');
+// The browser build swaps loaders.js for web-loaders.js, so not every loader
+// is defined in every build.
+export const {
+  FileSystemLoader,
+  NodeResolveLoader,
+  PackageLoader,
+  PrecompiledLoader,
+  DictLoader,
+  FunctionLoader,
+  PrefixLoader,
+  WebLoader
+} = loaders;
+
+export {
+  Environment,
+  Template,
+  Loader,
+  compiler,
+  parser,
+  lexer,
+  runtime,
+  lib,
+  nodes,
+  installJinjaCompat,
+  precompile,
+  precompileString
+};
 
 // A single instance of an environment, since this is so commonly used
 let e;
 
-function configure (templatesPath, opts = new NullObject()) {
+export function configure (templatesPath, opts = new NullObject()) {
   if (lib.isObject(templatesPath)) {
     opts = templatesPath;
     templatesPath = null;
   }
 
   let TemplateLoader;
-  if (loaders.FileSystemLoader) {
-    TemplateLoader = new loaders.FileSystemLoader(templatesPath, {
+  if (FileSystemLoader) {
+    TemplateLoader = new FileSystemLoader(templatesPath, {
       watch: opts.watch,
       noCache: opts.noCache
     });
-  } else if (loaders.WebLoader) {
-    TemplateLoader = new loaders.WebLoader(templatesPath, {
+  } else if (WebLoader) {
+    TemplateLoader = new WebLoader(templatesPath, {
       useCache: opts.web && opts.web.useCache,
       async: opts.web && opts.web.async
     });
@@ -44,18 +70,45 @@ function configure (templatesPath, opts = new NullObject()) {
   return e;
 }
 
-module.exports = {
+export function reset () {
+  e = undefined;
+}
+
+export function compile (src, env, path, eagerCompile) {
+  if (!e) {
+    configure();
+  }
+  return new Template(src, env, path, eagerCompile);
+}
+
+export function render (name, ctx, cb) {
+  if (!e) {
+    configure();
+  }
+
+  return e.render(name, ctx, cb);
+}
+
+export function renderString (src, ctx, cb) {
+  if (!e) {
+    configure();
+  }
+
+  return e.renderString(src, ctx, cb);
+}
+
+const govjucks = {
   Environment,
   Template,
   Loader,
-  FileSystemLoader: loaders.FileSystemLoader,
-  NodeResolveLoader: loaders.NodeResolveLoader,
-  PackageLoader: loaders.PackageLoader,
-  PrecompiledLoader: loaders.PrecompiledLoader,
-  DictLoader: loaders.DictLoader,
-  FunctionLoader: loaders.FunctionLoader,
-  PrefixLoader: loaders.PrefixLoader,
-  WebLoader: loaders.WebLoader,
+  FileSystemLoader,
+  NodeResolveLoader,
+  PackageLoader,
+  PrecompiledLoader,
+  DictLoader,
+  FunctionLoader,
+  PrefixLoader,
+  WebLoader,
   compiler,
   parser,
   lexer,
@@ -64,29 +117,13 @@ module.exports = {
   nodes,
   installJinjaCompat,
   configure,
-  reset () {
-    e = undefined;
-  },
-  compile (src, env, path, eagerCompile) {
-    if (!e) {
-      configure();
-    }
-    return new Template(src, env, path, eagerCompile);
-  },
-  render (name, ctx, cb) {
-    if (!e) {
-      configure();
-    }
-
-    return e.render(name, ctx, cb);
-  },
-  renderString (src, ctx, cb) {
-    if (!e) {
-      configure();
-    }
-
-    return e.renderString(src, ctx, cb);
-  },
-  precompile: (precompile) ? precompile.precompile : undefined,
-  precompileString: (precompile) ? precompile.precompileString : undefined,
+  reset,
+  compile,
+  render,
+  renderString,
+  precompile,
+  precompileString,
 };
+
+export default govjucks;
+export { govjucks as 'module.exports' };

@@ -1,9 +1,7 @@
-'use strict';
+import EventEmitter from 'node:events';
+import path from 'node:path';
 
-const EventEmitter = require('node:events');
-const path = require('node:path');
-
-module.exports = class Loader extends EventEmitter {
+export default class Loader extends EventEmitter {
   /** @type {Map<string, string>} */
   #resolveCache = new Map();
 
@@ -43,4 +41,4 @@ module.exports = class Loader extends EventEmitter {
     }
     return false;
   }
-};
+}

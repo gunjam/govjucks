@@ -1,11 +1,9 @@
-'use strict';
-
-const assert = require('node:assert');
-const { describe, it } = require('node:test');
-const { equal, finish, render } = require('./util');
-const { Environment } = require('../src/environment');
-const { SafeString } = require('../src/runtime');
-const globals = require('../src/globals');
+import assert from 'node:assert';
+import { describe, it } from 'node:test';
+import { equal, finish, render } from './util.js';
+import { Environment } from '../src/environment.js';
+import { SafeString } from '../src/runtime.js';
+import globals, { randomBetween } from '../src/globals.js';
 
 describe('global', () => {
   it('should have range', (t, done) => {
@@ -92,7 +90,7 @@ describe('global', () => {
 
     it('should render the correct min words', (t, done) => {
       for (let i = 0; i < 5; i++) {
-        const m = globals.randomBetween(20, 99);
+        const m = randomBetween(20, 99);
         for (let i = 0; i < 10; i++) {
           const lines = render(`{{ lipsum(n=1, min=${m}, html=false) }}`);
           assert.ok(lines.match(/ /g).length >= m - 1);
@@ -103,7 +101,7 @@ describe('global', () => {
 
     it('should render the correct max words', (t, done) => {
       for (let i = 0; i < 5; i++) {
-        const m = globals.randomBetween(21, 100);
+        const m = randomBetween(21, 100);
         for (let i = 0; i < 10; i++) {
           const lines = render(`{{ lipsum(n=1, max=${m}, html=false) }}`);
           assert.ok(lines.match(/ /g).length < m);

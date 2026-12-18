@@ -1,9 +1,7 @@
-'use strict';
+import Loader from './loader.js';
+import { PrecompiledLoader } from './precompiled-loader.js';
 
-const Loader = require('./loader');
-const { PrecompiledLoader } = require('./precompiled-loader.js');
-
-class WebLoader extends Loader {
+export class WebLoader extends Loader {
   constructor (baseURL, opts) {
     super();
     this.baseURL = baseURL || '.';
@@ -91,7 +89,4 @@ class WebLoader extends Loader {
   }
 }
 
-module.exports = {
-  WebLoader,
-  PrecompiledLoader
-};
+export { PrecompiledLoader };

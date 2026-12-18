@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-'use strict';
 
-const { parseArgs } = require('node:util');
-const precompile = require('../src/precompile').precompile;
-const Environment = require('../src/environment').Environment;
+import { createRequire } from 'node:module';
+import { parseArgs } from 'node:util';
+import { precompile } from '../src/precompile.js';
+import { Environment } from '../src/environment.js';
+
+const require = createRequire(import.meta.url);
 
 /** @type {import('node:util').ParseArgsOptionsConfig} */
 const options = {
@@ -78,7 +80,7 @@ if (values.filters) {
 }
 
 if (values.wrapper) {
-  values.wrapper = require('govjucks-' + opts.wrapper).wrapper;
+  values.wrapper = require('govjucks-' + values.wrapper).wrapper;
 }
 
 console.log(precompile(positionals[0], {

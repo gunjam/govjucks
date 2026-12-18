@@ -1,13 +1,11 @@
-'use strict';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { beforeEach, describe, it } from 'node:test';
+import express from 'express';
+import inject from 'light-my-request';
+import * as govjucks from '../index.js';
 
-const assert = require('node:assert/strict');
-const path = require('node:path');
-const { beforeEach, describe, it } = require('node:test');
-const express = require('express');
-const inject = require('light-my-request');
-const govjucks = require('../index');
-
-const VIEWS = path.join(__dirname, '../samples/express/views');
+const VIEWS = path.join(import.meta.dirname, '../samples/express/views');
 
 describe('express', () => {
   let app;

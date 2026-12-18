@@ -1,11 +1,12 @@
-'use strict';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import isPlainObj from 'is-plain-obj';
+import Loader from './loader.js';
+import NullObject from './null-object.js';
+import { PrecompiledLoader } from './precompiled-loader.js';
 
-const fs = require('node:fs');
-const path = require('node:path');
-const isPlainObj = require('is-plain-obj').default;
-const Loader = require('./loader');
-const NullObject = require('./null-object.js');
-const { PrecompiledLoader } = require('./precompiled-loader.js');
+const require = createRequire(import.meta.url);
 
 /**
  * @param {FileSystemLoader | NodeResolveLoader} instance
@@ -27,7 +28,7 @@ function getWatchHandler (instance, watchPath) {
  * Load templates from the filesystem, using the searchPaths array as paths to
  * look for templates.
  */
-class FileSystemLoader extends Loader {
+export class FileSystemLoader extends Loader {
   /** @type {fs.FSWatcher[] | undefined} */
   #watchers;
 
@@ -122,7 +123,7 @@ class FileSystemLoader extends Loader {
 /**
  * Loads templates from the filesystem using node's require.resolve
  */
-class NodeResolveLoader extends Loader {
+export class NodeResolveLoader extends Loader {
   /** @type {fs.FSWatcher[] | undefined} */
   #watchers;
   /** @type {Set<string> | undefined} */
@@ -235,7 +236,7 @@ class NodeResolveLoader extends Loader {
  * loader.getSource('govuk/components/button/macro.njk');
  * ```
  */
-class PackageLoader extends NodeResolveLoader {
+export class PackageLoader extends NodeResolveLoader {
   #packagePath;
 
   /**
@@ -279,7 +280,7 @@ class PackageLoader extends NodeResolveLoader {
  * });
  * ```
  */
-class DictLoader extends Loader {
+export class DictLoader extends Loader {
   #dict;
   noCache;
 
@@ -336,7 +337,7 @@ class DictLoader extends Loader {
  * the callback function (the first is for any errors), or returned as a
  * `Promise`.
  */
-class FunctionLoader extends Loader {
+export class FunctionLoader extends Loader {
   #fn;
 
   /** @type {Map<string, import("./environment.js").Template>} */
@@ -471,7 +472,7 @@ class FunctionLoader extends Loader {
  * const app2Page = loader.getSource('app2/page.njk');
  * ```
  */
-class PrefixLoader extends Loader {
+export class PrefixLoader extends Loader {
   #loaderMap = new Map();
   #delimiter;
   async = false;
@@ -537,15 +538,7 @@ class PrefixLoader extends Loader {
   }
 }
 
-module.exports = {
-  FileSystemLoader,
-  PrecompiledLoader,
-  NodeResolveLoader,
-  PackageLoader,
-  DictLoader,
-  FunctionLoader,
-  PrefixLoader,
-};
+export { PrecompiledLoader };
 
 /**
  * @typedef {object} TemplateSourceObject

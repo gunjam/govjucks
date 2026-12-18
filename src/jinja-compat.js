@@ -1,8 +1,6 @@
-const NullObject = require('./null-object');
+import NullObject from './null-object.js';
 
-function installCompat () {
-  'use strict';
-
+export default function installCompat () {
   /* eslint-disable camelcase */
 
   // This must be called like `govjucks.installCompat` so that `this`
@@ -302,5 +300,3 @@ function installCompat () {
 
   return uninstall;
 }
-
-module.exports = installCompat;

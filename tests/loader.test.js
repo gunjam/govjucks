@@ -1,13 +1,14 @@
-'use strict';
+import assert from 'node:assert/strict';
+import { mkdtempSync, cpSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { before, after, describe, it } from 'node:test';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { Environment } from '../src/environment.js';
+import Loader from '../src/loader.js';
+import { FileSystemLoader, NodeResolveLoader, PackageLoader, DictLoader, FunctionLoader, PrefixLoader } from '../src/node-loaders.js';
 
-const assert = require('node:assert/strict');
-const { mkdtempSync, cpSync, rmSync, writeFileSync } = require('node:fs');
-const { tmpdir } = require('node:os');
-const { before, after, describe, it } = require('node:test');
-const path = require('node:path');
-const { Environment } = require('../src/environment');
-const Loader = require('../src/loader');
-const { FileSystemLoader, NodeResolveLoader, PackageLoader, DictLoader, FunctionLoader, PrefixLoader } = require('../src/node-loaders');
+const require = createRequire(import.meta.url);
 
 const templatesPath = 'tests/templates';
 const tmpDir = tmpdir();
@@ -151,7 +152,7 @@ describe('loader', () => {
     it('should emit an "update" event on file change in watch mode', (t, done) => {
       const modules = path.join(tmp, 'node_modules');
       const templatePath = path.join(modules, 'dummy-pkg', 'simple-template.html');
-      cpSync(path.join(__dirname, 'test-node-pkgs'), modules, { recursive: true });
+      cpSync(path.join(import.meta.dirname, 'test-node-pkgs'), modules, { recursive: true });
 
       const loader = new NodeResolveLoader({ watch: true, requirePaths: [modules] });
       loader.on('update', function (path, fullPath) {
@@ -216,7 +217,7 @@ describe('loader', () => {
     it('should emit an "update" event on file change in watch mode', (t, done) => {
       const modules = path.join(tmp, 'node_modules');
       const templatePath = path.join(modules, 'dummy-pkg', 'simple-template.html');
-      cpSync(path.join(__dirname, 'test-node-pkgs'), modules, { recursive: true });
+      cpSync(path.join(import.meta.dirname, 'test-node-pkgs'), modules, { recursive: true });
 
       const loader = new PackageLoader('dummy-pkg', '/', { watch: true, requirePaths: [modules] });
       loader.on('update', function (tmplPath, fullPath) {

@@ -1,10 +1,8 @@
-'use strict';
+import * as lexer from './lexer.js';
+import * as nodes from './nodes.js';
+import * as lib from './lib.js';
 
-const lexer = require('./lexer');
-const nodes = require('./nodes');
-const lib = require('./lib');
-
-class Parser {
+export class Parser {
   constructor (tokens) {
     this.tokens = tokens;
     this.peeked = null;
@@ -1371,13 +1369,10 @@ class Parser {
   }
 }
 
-module.exports = {
-  parse (src, extensions, opts) {
-    const p = new Parser(lexer.lex(src, opts));
-    if (extensions !== undefined) {
-      p.extensions = extensions;
-    }
-    return p.parseAsRoot();
-  },
-  Parser
-};
+export function parse (src, extensions, opts) {
+  const p = new Parser(lexer.lex(src, opts));
+  if (extensions !== undefined) {
+    p.extensions = extensions;
+  }
+  return p.parseAsRoot();
+}

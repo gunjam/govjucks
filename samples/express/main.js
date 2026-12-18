@@ -1,18 +1,16 @@
-'use strict';
-
-const path = require('node:path');
-const govjucks = require('../..');
-const express = require('express');
+import path from 'node:path';
+import express from 'express';
+import govjucks from '../../index.js';
 
 const app = express();
-govjucks.configure(path.join(__dirname, 'views'), {
+govjucks.configure(path.join(import.meta.dirname, 'views'), {
   autoescape: true,
   express: app,
   watch: true
 });
 
 // app
-app.use(express.static(__dirname));
+app.use(express.static(import.meta.dirname));
 
 app.use((req, res, next) => {
   res.locals.user = 'hello';
