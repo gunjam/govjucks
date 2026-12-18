@@ -1,10 +1,10 @@
 'use strict';
 
+const { format, inspect } = require('node:util');
 const lib = require('./lib');
 const striptags = require('./striptags.js');
 const r = require('./runtime');
 const { SPACES } = require('./constants.js');
-const { format } = require('node:util');
 
 const hasOwnProperty = Object.prototype.hasOwnProperty;
 
@@ -1305,6 +1305,28 @@ const unique = r.makeMacro(
 );
 
 module.exports.unique = unique;
+
+/**
+ * Pretty print a variable. Useful for debugging. Wraps node:util inspect.
+ * @param {any} val Value to inspect
+ * @param {number | null} [depth=2]
+ * @param {number | null} [maxArrayLength=100]
+ * @param {number | null} [maxStringLength=10000]
+ * @param {number} [breakLength=80]
+ * @param {number | boolean} [compact=3]
+ */
+module.exports.pprint = r.makeMacro(
+  ['val', 'depth', 'max_array_length', 'max_string_length', 'break_length', 'compact'],
+  function pprint (val, depth = 2, maxArrayLength = 100, maxStringLength = 10_000, breakLength = 80, compact = 3) {
+    return inspect(val, {
+      compact,
+      depth,
+      maxArrayLength,
+      maxStringLength,
+      breakLength,
+    });
+  }
+);
 
 // Aliases
 module.exports.d = module.exports.default;
